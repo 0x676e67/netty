@@ -542,6 +542,10 @@ impl ChunkedState {
 
         match byte {
             b'\r' => Poll::Ready(Ok(ChunkedState::TrailerLf)),
+            b'\n' => Poll::Ready(Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "Invalid trailer line ending",
+            ))),
             _ => Poll::Ready(Ok(ChunkedState::Trailer)),
         }
     }
@@ -594,6 +598,10 @@ impl ChunkedState {
                 }
                 Poll::Ready(Ok(ChunkedState::EndLf))
             }
+            b'\n' => Poll::Ready(Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "Invalid trailer line ending",
+            ))),
             byte => {
                 match trailers_buf {
                     None => {
@@ -691,7 +699,7 @@ impl StdError for IncompleteBody {}
 
 #[cfg(test)]
 mod tests {
-    use std::{pin::Pin, time::Duration};
+    use std::{pin::Pin, task::Waker, time::Duration};
 
     use tokio::io::{AsyncRead, ReadBuf};
 
@@ -954,6 +962,23 @@ mod tests {
         decoder.decode_fut(&mut mock_buf).await.expect("decode");
         let e = decoder.decode_fut(&mut mock_buf).await.unwrap_err();
         assert_eq!(e.kind(), io::ErrorKind::InvalidInput);
+    }
+
+    #[test]
+    fn test_chunked_trailer_rejects_bare_lf() {
+        let cx = &mut Context::from_waker(Waker::noop());
+        let mut byte: &[u8] = b"\n";
+        let result = ChunkedState::read_end_cr(cx, &mut byte, &mut None, 64);
+        assert!(
+            matches!(result, Poll::Ready(Err(error)) if error.kind() == io::ErrorKind::InvalidInput)
+        );
+
+        let mut byte: &[u8] = b"\n";
+        let mut trailers = Some(BytesMut::new());
+        let result = ChunkedState::read_trailer(cx, &mut byte, &mut trailers, 64);
+        assert!(
+            matches!(result, Poll::Ready(Err(error)) if error.kind() == io::ErrorKind::InvalidInput)
+        );
     }
 
     #[tokio::test]
