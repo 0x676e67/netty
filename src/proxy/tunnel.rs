@@ -229,10 +229,18 @@ where
         let parsed = match res.parse(head) {
             Ok(httparse::Status::Complete(parsed)) => parsed,
             Ok(httparse::Status::Partial) => continue,
-            Err(httparse::Error::TooManyHeaders) => {
-                return Err(TunnelError::ProxyHeadersTooLong);
+            Err(err) => {
+                debug!(
+                    status = res.code,
+                    reason = res.reason,
+                    error = %err,
+                    "invalid proxy CONNECT response"
+                );
+                return Err(match err {
+                    httparse::Error::TooManyHeaders => TunnelError::ProxyHeadersTooLong,
+                    err => TunnelError::Parse(err.into()),
+                });
             }
-            Err(err) => return Err(TunnelError::Parse(err.into())),
         };
         let status = res
             .code
@@ -247,10 +255,18 @@ where
                 debug_assert_eq!(start + parsed, len);
                 return Ok(());
             }
-            StatusCode::PROXY_AUTHENTICATION_REQUIRED => {
-                return Err(TunnelError::ProxyAuthRequired);
+            s => {
+                debug!(
+                    status = s.as_u16(),
+                    reason = res.reason,
+                    "proxy CONNECT rejected"
+                );
+                return Err(if s == StatusCode::PROXY_AUTHENTICATION_REQUIRED {
+                    TunnelError::ProxyAuthRequired
+                } else {
+                    TunnelError::TunnelUnsuccessful(s)
+                });
             }
-            s => return Err(TunnelError::TunnelUnsuccessful(s)),
         }
     }
 }
@@ -414,6 +430,78 @@ mod tests {
                 (Err(err), Err(matches)) => assert!(matches(&err), "unexpected error: {err:?}"),
                 (Ok(()), Err(_)) => panic!("unexpected success"),
                 (Err(err), Ok(_)) => panic!("unexpected error: {err:?}"),
+            }
+        }
+    }
+
+    #[cfg(feature = "tracing")]
+    #[tokio::test]
+    async fn logs_proxy_failure_reason() {
+        use std::sync::{Arc, Mutex};
+
+        use tracing::instrument::WithSubscriber;
+
+        #[derive(Clone)]
+        struct Capture(Arc<Mutex<Vec<u8>>>);
+
+        impl io::Write for Capture {
+            fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+                self.0.lock().unwrap().extend_from_slice(bytes);
+                Ok(bytes.len())
+            }
+
+            fn flush(&mut self) -> io::Result<()> {
+                Ok(())
+            }
+        }
+
+        for invalid_header in [false, true] {
+            let bad_header = if invalid_header {
+                "[object Object]: invalid header name\r\n"
+            } else {
+                ""
+            };
+            let response = format!(
+                "HTTP/1.1 502 Proxy Error: server_error connect ETIMEDOUT 203.0.113.10:443\r\n{bad_header}Proxy-Connection: close\r\n\r\n"
+            );
+            let captured = Capture(Arc::new(Mutex::new(Vec::new())));
+            let writer = captured.clone();
+            let subscriber = tracing_subscriber::fmt()
+                .with_max_level(tracing::Level::DEBUG)
+                .without_time()
+                .with_ansi(false)
+                .with_writer(move || writer.clone())
+                .finish();
+            let mut io = response.as_bytes();
+            let err = read_response(&mut io)
+                .with_subscriber(subscriber)
+                .await
+                .unwrap_err();
+            if invalid_header {
+                assert!(matches!(err, TunnelError::Parse(_)));
+            } else {
+                assert!(matches!(
+                    err,
+                    TunnelError::TunnelUnsuccessful(StatusCode::BAD_GATEWAY)
+                ));
+            }
+            let output = captured.0.lock().unwrap();
+            let output = std::str::from_utf8(&output).unwrap();
+            assert!(output.contains("status=502"), "{output}");
+            assert!(
+                output.contains("Proxy Error: server_error connect ETIMEDOUT 203.0.113.10:443"),
+                "{output}"
+            );
+            assert!(
+                output.contains(if invalid_header {
+                    "invalid proxy CONNECT response"
+                } else {
+                    "proxy CONNECT rejected"
+                }),
+                "{output}"
+            );
+            if invalid_header {
+                assert!(output.contains("invalid header name"), "{output}");
             }
         }
     }
