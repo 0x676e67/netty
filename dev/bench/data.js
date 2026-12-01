@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796092254936,
+  "lastUpdate": 1796095089315,
   "repoUrl": "https://github.com/0x676e67/netty",
   "entries": {
     "end_to_end": [
@@ -21059,6 +21059,114 @@ window.BENCHMARK_DATA = {
             "name": "http2_parallel_x10_res_1mb",
             "value": 2747656,
             "range": "± 30362.92",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "gngppz@gmail.com",
+            "name": "0x676e67",
+            "username": "0x676e67"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "289bc81f9bcc56b1dabc1589a98b11002cacb23b",
+          "message": "docs(lib): update obsolete RFC references to RFC 9110, 9112 and 9113 (#238)\n\nRFC 7230, 7231 and 2616 were obsoleted by RFC 9110 and RFC 9112 (2022),\nand RFC 7540 by RFC 9113. The cited sections keep their headings:\nRFC 7230 3.3.3 is RFC 9112 6.3 (Message Body Length), RFC 2616 14.20 is\nRFC 9110 10.1.1 (Expect), RFC 7540 5.1.2 is RFC 9113 5.1.2.\n\nLocal adaptation: update the four remaining client-side RFC references in\nnetty. The Transfer-Encoding precedence comment already cites RFC 9112,\nand the server-side references do not apply.\n\nCo-authored-by: Shiran <shiran.s.yu@gmail.com>",
+          "timestamp": "2026-12-01T11:16:23+08:00",
+          "tree_id": "1f6c946555fadb9032c2b2a960d5a7b22f0707a3",
+          "url": "https://github.com/0x676e67/netty/commit/289bc81f9bcc56b1dabc1589a98b11002cacb23b"
+        },
+        "date": 1796095088525,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "http1_consecutive_x1_both_100kb",
+            "value": 42620,
+            "range": "± 1021.08",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_both_10mb",
+            "value": 3681988,
+            "range": "± 622676.65",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_empty",
+            "value": 16098,
+            "range": "± 292.61",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_req_10b",
+            "value": 16806,
+            "range": "± 231.24",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_empty",
+            "value": 18626,
+            "range": "± 196.32",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_100kb",
+            "value": 54648,
+            "range": "± 1422.92",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_10b",
+            "value": 18973,
+            "range": "± 247.59",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_empty",
+            "value": 50635,
+            "range": "± 1225.39",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks",
+            "value": 12796174,
+            "range": "± 16285414.63",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_adaptive_window",
+            "value": 4614829,
+            "range": "± 188807.43",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_max_window",
+            "value": 4550201,
+            "range": "± 457537.67",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10mb",
+            "value": 30960029,
+            "range": "± 8710393.43",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_10mb",
+            "value": 35672647,
+            "range": "± 2169274.20",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_1mb",
+            "value": 3969067,
+            "range": "± 227535.68",
             "unit": "ns/iter"
           }
         ]
