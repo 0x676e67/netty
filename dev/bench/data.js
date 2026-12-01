@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795746098638,
+  "lastUpdate": 1796092254936,
   "repoUrl": "https://github.com/0x676e67/netty",
   "entries": {
     "end_to_end": [
@@ -20951,6 +20951,114 @@ window.BENCHMARK_DATA = {
             "name": "http2_parallel_x10_res_1mb",
             "value": 2501309,
             "range": "± 44727.69",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "gngppz@gmail.com",
+            "name": "0x676e67",
+            "username": "0x676e67"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "7a3d666ec5cd887fefb6db7152ff4b22affeb071",
+          "message": "feat(proxy): log CONNECT failure status and reason (#237)\n\n* fix(proxy): log CONNECT failure status and reason\n\n* test(proxy): remove CONNECT logging capture test",
+          "timestamp": "2026-12-01T10:29:05+08:00",
+          "tree_id": "80cf44303f47122929591c520ddb3076f0d0c243",
+          "url": "https://github.com/0x676e67/netty/commit/7a3d666ec5cd887fefb6db7152ff4b22affeb071"
+        },
+        "date": 1796092254041,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "http1_consecutive_x1_both_100kb",
+            "value": 24891,
+            "range": "± 258.12",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_both_10mb",
+            "value": 3074844,
+            "range": "± 18594.53",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_empty",
+            "value": 6891,
+            "range": "± 109.42",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_req_10b",
+            "value": 7550,
+            "range": "± 56.61",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_empty",
+            "value": 10480,
+            "range": "± 165.05",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_100kb",
+            "value": 32249,
+            "range": "± 158.75",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_10b",
+            "value": 11194,
+            "range": "± 86.80",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_empty",
+            "value": 43232,
+            "range": "± 1316.24",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks",
+            "value": 3138114,
+            "range": "± 44421.33",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_adaptive_window",
+            "value": 3081240,
+            "range": "± 44550.17",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_max_window",
+            "value": 2978133,
+            "range": "± 26155.69",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10mb",
+            "value": 26432126,
+            "range": "± 8318478.74",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_10mb",
+            "value": 26887493,
+            "range": "± 420927.66",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_1mb",
+            "value": 2747656,
+            "range": "± 30362.92",
             "unit": "ns/iter"
           }
         ]
