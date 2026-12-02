@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796173623008,
+  "lastUpdate": 1796178840475,
   "repoUrl": "https://github.com/0x676e67/netty",
   "entries": {
     "end_to_end": [
@@ -21815,6 +21815,114 @@ window.BENCHMARK_DATA = {
             "name": "http2_parallel_x10_res_1mb",
             "value": 4461176,
             "range": "± 101892.48",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "gngppz@gmail.com",
+            "name": "0x676e67",
+            "username": "0x676e67"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "88a10a2a1d07fbb0fe18c3f88b311cd14113544d",
+          "message": "refactor(http1): reject bare LF in trailers (#243)\n\nUnlike headers, HTTP/1.1 chunked decoding *only* declares CRLF as frame\ndelimiters. Thus, until now, our parser has only cared about finding CRLFs, and\nthen treating anything inside as trailers.\n\nSee https://errata.rfc-editor.org/eid7633/\n\nIf a message body sends 'trailers' with bare LFs, hyper will parse past them,\nand then eventually ignore any invalid trailers.\n\nThe change: we now look for bare LFs within the trailer section, and will return\na parse error. This is stricer than we need to be. But it appears that some\nother HTTP/1 implementations improperly treat bare LF as boundaries, and get\nconfused.\n\nThis is not a bug in hyper. But we do add this to help people using other buggy\nsoftware. (And to get the AI security scanners to stop claiming there's a big\nbug in here.)\n\nLocal adaptation: add a unit test in netty that exercises the two trailer decoder states directly.\n\nbackport: https://github.com/hyperium/hyper/commit/32e7d3fc18682441b34964b94372da3fff91851f\n\nCo-authored-by: Sean McArthur <sean@seanmonstar.com>",
+          "timestamp": "2026-12-02T10:31:11+08:00",
+          "tree_id": "ec11ba2a41580537a956f750169fec20e7904f5b",
+          "url": "https://github.com/0x676e67/netty/commit/88a10a2a1d07fbb0fe18c3f88b311cd14113544d"
+        },
+        "date": 1796178839405,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "http1_consecutive_x1_both_100kb",
+            "value": 49919,
+            "range": "± 5447.07",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_both_10mb",
+            "value": 3329305,
+            "range": "± 55277.81",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_empty",
+            "value": 18061,
+            "range": "± 147.72",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_req_10b",
+            "value": 18689,
+            "range": "± 527.58",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_empty",
+            "value": 21616,
+            "range": "± 407.33",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_100kb",
+            "value": 71289,
+            "range": "± 1976.39",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_10b",
+            "value": 22853,
+            "range": "± 753.35",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_empty",
+            "value": 56340,
+            "range": "± 1176.01",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks",
+            "value": 13755384,
+            "range": "± 12262405.32",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_adaptive_window",
+            "value": 5447193,
+            "range": "± 249898.83",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_max_window",
+            "value": 5381066,
+            "range": "± 347821.63",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10mb",
+            "value": 38615376,
+            "range": "± 8401540.93",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_10mb",
+            "value": 43448740,
+            "range": "± 976096.19",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_1mb",
+            "value": 4467359,
+            "range": "± 67118.66",
             "unit": "ns/iter"
           }
         ]
