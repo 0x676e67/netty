@@ -126,6 +126,10 @@ where
     fn send_id(&self) -> StreamId {
         self.0.send_id()
     }
+
+    fn set_critical_stream_priority(&mut self) {
+        self.0.set_critical_stream_priority();
+    }
 }
 
 impl<T: http3::quic::RecvStream> RecvStream for Compat<T> {

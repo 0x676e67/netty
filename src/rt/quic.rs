@@ -115,6 +115,12 @@ pub trait SendStream<B: Buf> {
 
     /// Returns the wire stream ID, stable for the lifetime of this half.
     fn send_id(&self) -> StreamId;
+
+    /// Prefer this HTTP/3 control or QPACK stream over application data.
+    ///
+    /// Called before the first write. Backends without stream priorities
+    /// can keep the default no-op.
+    fn set_critical_stream_priority(&mut self) {}
 }
 
 /// Reads a QUIC receive half without interpreting HTTP frames.

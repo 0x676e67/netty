@@ -25,6 +25,82 @@ impl netty::ext::OnPreserveHeaderCallback for Preserve {
 }
 
 #[tokio::test]
+async fn priority_updates_from_headers_are_opt_in_and_explicit_updates_win() {
+    use netty::http3::PriorityUpdate;
+
+    bounded(async {
+        for enabled in [false, true] {
+            let mut options = Http3Options::builder().send_grease(false);
+            if enabled {
+                options = options.send_priority_update_from_header(true);
+            }
+            let (_, server_config, client_config) = tls::config();
+            let (client, server, _endpoints) = quic_pair(server_config, client_config).await;
+            let capture = capture::Capture::default();
+            let (mut tx, _driver) = Builder::new(Exec)
+                .options(options.build())
+                .handshake::<_, ClientBody>(native::Connection::new(client))
+                .await
+                .unwrap();
+            let mut server = h3::server::builder()
+                .build::<_, Bytes>(capture.connection(server))
+                .await
+                .unwrap();
+            let client = async {
+                for explicit in [false, true] {
+                    let mut request =
+                        Request::get("https://localhost/").header("priority", "u=1, i");
+                    if explicit {
+                        request = request
+                            .extension(PriorityUpdate::new(http::HeaderValue::from_static("u=2")));
+                    }
+                    tx.try_send_request(request.body(Full::new(Bytes::new())).unwrap())
+                        .await
+                        .unwrap()
+                        .into_body()
+                        .collect()
+                        .await
+                        .unwrap();
+                }
+                // The explicit update on stream 4 follows any update on stream 0
+                // on the same control stream, so no timeout is needed to test absence.
+                if enabled {
+                    assert_eq!(
+                        capture.control_frame(1).await,
+                        (0xf0700, Bytes::from_static(b"\x00u=1, i"))
+                    );
+                }
+                assert_eq!(
+                    capture.control_frame(if enabled { 2 } else { 1 }).await,
+                    (0xf0700, Bytes::from_static(b"\x04u=2"))
+                );
+            };
+            let peer = async {
+                for _ in 0..2 {
+                    let (request, mut stream) = server
+                        .accept()
+                        .await
+                        .unwrap()
+                        .unwrap()
+                        .resolve_request()
+                        .await
+                        .unwrap();
+                    assert_eq!(request.headers()["priority"], "u=1, i");
+                    stream.send_response(Response::new(())).await.unwrap();
+                    stream.finish().await.unwrap();
+                }
+                let _ = server.accept().await;
+            };
+            tokio::select! {
+                () = client => {}
+                () = peer => panic!("server closed before priority updates arrived"),
+            }
+        }
+    })
+    .await;
+}
+
+#[tokio::test]
 async fn configured_pseudo_order_reaches_peer_on_cloned_and_reused_senders() {
     use netty::http3::{PseudoId, PseudoOrder};
 
