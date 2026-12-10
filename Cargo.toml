@@ -148,9 +148,9 @@ incremental = false
 
 [patch.crates-io]
 # Keep the critical-stream priority hook and its QUIC implementation in sync.
-http3 = { git = "https://github.com/0x676e67/http3", rev = "0b55fdebb5e218682867e0fc29b1e92d36bc1dcd" }
-http3-datagram = { git = "https://github.com/0x676e67/http3", rev = "0b55fdebb5e218682867e0fc29b1e92d36bc1dcd" }
-http3-quic = { git = "https://github.com/0x676e67/http3", rev = "0b55fdebb5e218682867e0fc29b1e92d36bc1dcd" }
+http3 = { git = "https://github.com/0x676e67/http3", rev = "ac5581d2f37e50bd237e74723c657c18cce59656" }
+http3-datagram = { git = "https://github.com/0x676e67/http3", rev = "ac5581d2f37e50bd237e74723c657c18cce59656" }
+http3-quic = { git = "https://github.com/0x676e67/http3", rev = "ac5581d2f37e50bd237e74723c657c18cce59656" }
 # Remove once an http2 release includes `Connection::extended_connect_protocol`, ignores
 # content-length on 1xx responses and on 2xx responses to CONNECT, adds the preface PING and
 # its timeout, custom PING payloads, read activity, client GOAWAY,
