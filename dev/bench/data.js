@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796179095394,
+  "lastUpdate": 1796895199550,
   "repoUrl": "https://github.com/0x676e67/netty",
   "entries": {
     "end_to_end": [
@@ -22031,6 +22031,114 @@ window.BENCHMARK_DATA = {
             "name": "http2_parallel_x10_res_1mb",
             "value": 4800948,
             "range": "± 114146.13",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "gngppz@gmail.com",
+            "name": "0x676e67",
+            "username": "0x676e67"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f3a8ee3c4c24a9d2396a7238cacd1fce6cc41698",
+          "message": "fix(http2): propagate early EOF NO_ERROR on body reads (#245)\n\nLocal adaptation: keep netty's keep-alive timeout mapping for DATA and\ntrailers. The pinned http2 revision already preserves received END_STREAM\nacross resets. Document that requirement for removing the Git patch.\n\nExercise the client against a Hyper server that resets the response\nthrough a body error. The server-side request body test does not apply\nto netty's client-only HTTP/2 implementation.\n\nbackport: https://github.com/hyperium/hyper/commit/71325101031883ddb4f338041458fc6877161ea7\n\nCo-authored-by: Sean McArthur <sean@seanmonstar.com>",
+          "timestamp": "2026-12-10T17:30:45+08:00",
+          "tree_id": "168d1f0e34b0fe2ed8f3e056b8508ef7fce0bd44",
+          "url": "https://github.com/0x676e67/netty/commit/f3a8ee3c4c24a9d2396a7238cacd1fce6cc41698"
+        },
+        "date": 1796895198977,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "http1_consecutive_x1_both_100kb",
+            "value": 70538,
+            "range": "± 1922.30",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_both_10mb",
+            "value": 4128898,
+            "range": "± 183670.75",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_empty",
+            "value": 21762,
+            "range": "± 716.86",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_req_10b",
+            "value": 23382,
+            "range": "± 604.66",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_empty",
+            "value": 32802,
+            "range": "± 1197.23",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_100kb",
+            "value": 99915,
+            "range": "± 4375.92",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_10b",
+            "value": 37045,
+            "range": "± 7097.15",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_empty",
+            "value": 77306,
+            "range": "± 1262.67",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks",
+            "value": 15238634,
+            "range": "± 16239166.28",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_adaptive_window",
+            "value": 6934729,
+            "range": "± 137882.29",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_max_window",
+            "value": 6877938,
+            "range": "± 90312.12",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10mb",
+            "value": 45707395,
+            "range": "± 8329970.96",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_10mb",
+            "value": 52216930,
+            "range": "± 488805.73",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_1mb",
+            "value": 5295486,
+            "range": "± 67847.13",
             "unit": "ns/iter"
           }
         ]
