@@ -140,11 +140,6 @@ impl Body for Incoming {
                             ping.record_data(bytes.len());
                             return Poll::Ready(Some(Ok(Frame::data(bytes))));
                         }
-                        Some(Err(e)) if let Some(http2::Reason::NO_ERROR) = e.reason() => {
-                            // A NO_ERROR reset after an early response ends the body cleanly
-                            // (RFC 7540 Section 8.1).
-                            return Poll::Ready(None);
-                        }
                         Some(Err(e)) => {
                             // A keep-alive timeout closes the stream too.
                             let err = ping.ensure_not_timed_out().err();
@@ -162,7 +157,6 @@ impl Body for Incoming {
                 // after data, check trailers
                 match ready!(recv.poll_trailers(cx)) {
                     Ok(t) => Poll::Ready(Ok(t.map(Frame::trailers)).transpose()),
-                    Err(e) if let Some(http2::Reason::NO_ERROR) = e.reason() => Poll::Ready(None),
                     Err(e) => {
                         let err = ping.ensure_not_timed_out().err();
                         Poll::Ready(Some(Err(err.unwrap_or_else(|| Error::new_h2(e)))))
