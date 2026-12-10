@@ -380,7 +380,7 @@ impl<E> Builder<E> {
             .qpack_max_table_capacity(opts.qpack_max_table_capacity)
             .qpack_blocked_streams(opts.qpack_blocked_streams)
             .send_grease(opts.send_grease)
-            .send_priority_update_from_header(opts.send_priority_update_from_header)
+            .send_priority_update(opts.send_priority_update)
             .enable_extended_connect(opts.enable_extended_connect);
         if let Some(order) = opts.settings_order {
             builder.settings_order(order);

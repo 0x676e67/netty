@@ -6,7 +6,7 @@
 //!
 //! let options = Http3Options::builder()
 //!     .headers_pseudo_order(PseudoOrder::builder().push(PseudoId::Method).build())
-//!     .send_priority_update_from_header(true)
+//!     .send_priority_update(true)
 //!     .build();
 //! ```
 //! Extended CONNECT still uses [`Protocol`] in request extensions.
@@ -71,10 +71,10 @@ pub struct Http3Options {
     /// Whether to send GREASE frames and settings. Defaults to `true`.
     pub send_grease: bool,
 
-    /// Sends a `PRIORITY_UPDATE` frame from the request's `Priority` header.
-    /// Defaults to `false`. An explicit [`PriorityUpdate`] extension takes precedence
-    /// regardless of this setting. The original header is preserved.
-    pub send_priority_update_from_header: bool,
+    /// Enables initial `PRIORITY_UPDATE` frames for requests. Defaults to `false`.
+    /// When enabled, the client uses the [`PriorityUpdate`] request extension if present,
+    /// falling back to the `Priority` header. The header is sent as supplied.
+    pub send_priority_update: bool,
 
     /// Whether to advertise `SETTINGS_ENABLE_CONNECT_PROTOCOL`. Defaults to `false`.
     /// Sending Extended CONNECT requests still requires the peer to enable the protocol.
@@ -104,7 +104,7 @@ impl Default for Http3Options {
             qpack_max_table_capacity: None,
             qpack_blocked_streams: None,
             send_grease: true,
-            send_priority_update_from_header: false,
+            send_priority_update: false,
             enable_extended_connect: false,
             headers_pseudo_order: None,
             settings_order: None,
@@ -177,11 +177,11 @@ impl Http3OptionsBuilder {
         self
     }
 
-    /// Enables [`Http3Options::send_priority_update_from_header`] for requests
-    /// without an explicit [`PriorityUpdate`] extension. Disabled by default.
+    /// Enables initial `PRIORITY_UPDATE` frames. Disabled by default.
+    /// A [`PriorityUpdate`] request extension takes precedence over the `Priority` header.
     #[inline]
-    pub fn send_priority_update_from_header(mut self, value: bool) -> Self {
-        self.opts.send_priority_update_from_header = value;
+    pub fn send_priority_update(mut self, value: bool) -> Self {
+        self.opts.send_priority_update = value;
         self
     }
 
