@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796895199550,
+  "lastUpdate": 1796968411362,
   "repoUrl": "https://github.com/0x676e67/netty",
   "entries": {
     "end_to_end": [
@@ -22139,6 +22139,114 @@ window.BENCHMARK_DATA = {
             "name": "http2_parallel_x10_res_1mb",
             "value": 5295486,
             "range": "± 67847.13",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "gngppz@gmail.com",
+            "name": "0x676e67",
+            "username": "0x676e67"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "921432bf5d3a7531d9764c4c0e81f9e5a29e5d0f",
+          "message": "feat(http3): forward critical stream priority and support PRIORITY_UPDATE (#246)\n\n* feat(http3): forward critical stream priority and support PRIORITY_UPDATE\n\n* chore(deps): pin http3 to main after priority support merged\n\n* docs(rt): clarify QUIC send stream priority\n\n* feat(http3): make request priority updates opt-in",
+          "timestamp": "2026-12-11T13:50:44+08:00",
+          "tree_id": "ca3b4a10f9e091a19445786e188129f61cfe71a6",
+          "url": "https://github.com/0x676e67/netty/commit/921432bf5d3a7531d9764c4c0e81f9e5a29e5d0f"
+        },
+        "date": 1796968410095,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "http1_consecutive_x1_both_100kb",
+            "value": 78848,
+            "range": "± 5492.76",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_both_10mb",
+            "value": 4348276,
+            "range": "± 305012.76",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_empty",
+            "value": 21268,
+            "range": "± 885.66",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_req_10b",
+            "value": 22537,
+            "range": "± 391.29",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_empty",
+            "value": 32167,
+            "range": "± 870.58",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_100kb",
+            "value": 102237,
+            "range": "± 2861.57",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_10b",
+            "value": 36779,
+            "range": "± 1164.97",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_empty",
+            "value": 76133,
+            "range": "± 1939.78",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks",
+            "value": 15211110,
+            "range": "± 16266806.21",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_adaptive_window",
+            "value": 27431749,
+            "range": "± 8205839.70",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_max_window",
+            "value": 6718127,
+            "range": "± 102844.06",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10mb",
+            "value": 47154171,
+            "range": "± 467460.49",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_10mb",
+            "value": 51146683,
+            "range": "± 974973.03",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_1mb",
+            "value": 5374849,
+            "range": "± 894153.38",
             "unit": "ns/iter"
           }
         ]
