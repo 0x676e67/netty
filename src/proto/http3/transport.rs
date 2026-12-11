@@ -171,6 +171,10 @@ where
     fn send_id(&self) -> http3::quic::StreamId {
         self.inner.send_id()
     }
+
+    fn set_critical_stream_priority(&mut self) {
+        self.inner.set_critical_stream_priority();
+    }
 }
 
 impl<T, B> http3::quic::SendStreamUnframed<B> for Stream<T, B>
@@ -228,5 +232,54 @@ where
             },
             Stream::new(recv),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use bytes::Bytes;
+
+    use super::*;
+
+    struct Probe(usize);
+
+    impl quic::SendStream<Bytes> for Probe {
+        fn poll_send<D: Buf>(
+            &mut self,
+            _: &mut Context<'_>,
+            _: &mut D,
+        ) -> Poll<Result<usize, quic::StreamError>> {
+            unreachable!()
+        }
+
+        fn poll_stopped(
+            &mut self,
+            _: &mut Context<'_>,
+        ) -> Poll<Result<Option<u64>, quic::StreamError>> {
+            unreachable!()
+        }
+
+        fn poll_finish(&mut self, _: &mut Context<'_>) -> Poll<Result<(), quic::StreamError>> {
+            unreachable!()
+        }
+
+        fn reset(&mut self, _: u64) {
+            unreachable!()
+        }
+
+        fn send_id(&self) -> quic::StreamId {
+            unreachable!()
+        }
+
+        fn set_critical_stream_priority(&mut self) {
+            self.0 += 1;
+        }
+    }
+
+    #[test]
+    fn both_adapters_forward_critical_stream_priority() {
+        let mut stream = quic::Compat::new(Stream::<_, Bytes>::new(Probe(0)));
+        quic::SendStream::<Bytes>::set_critical_stream_priority(&mut stream);
+        assert_eq!(stream.into_inner().inner.0, 1);
     }
 }

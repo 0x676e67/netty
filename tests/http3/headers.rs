@@ -25,6 +25,97 @@ impl netty::ext::OnPreserveHeaderCallback for Preserve {
 }
 
 #[tokio::test]
+async fn priority_updates_require_opt_in_and_prefer_the_extension() {
+    use futures_util::FutureExt;
+    use netty::http3::PriorityUpdate;
+
+    bounded(async {
+        for enabled in [false, true] {
+            let mut options = Http3Options::builder().send_grease(false);
+            if enabled {
+                options = options.send_priority_update(true);
+            }
+            let (_, server_config, client_config) = tls::config();
+            let (client, server, _endpoints) = quic_pair(server_config, client_config).await;
+            let capture = capture::Capture::default();
+            let (mut tx, _driver) = Builder::new(Exec)
+                .options(options.build())
+                .handshake::<_, ClientBody>(native::Connection::new(client))
+                .await
+                .unwrap();
+            let mut server = h3::server::builder()
+                .build::<_, Bytes>(capture.connection(server))
+                .await
+                .unwrap();
+            let requests = [
+                (Some("u=1, i"), None),
+                (Some("u=1, i"), Some("u=2")),
+                (None, Some("u=3")),
+                (None, None),
+            ];
+            let client = async {
+                for (header, extension) in requests {
+                    let mut request = Request::get("https://localhost/");
+                    if let Some(value) = header {
+                        request = request.header("priority", value);
+                    }
+                    if let Some(value) = extension {
+                        request = request
+                            .extension(PriorityUpdate::new(http::HeaderValue::from_static(value)));
+                    }
+                    tx.try_send_request(request.body(Full::new(Bytes::new())).unwrap())
+                        .await
+                        .unwrap()
+                        .into_body()
+                        .collect()
+                        .await
+                        .unwrap();
+                }
+                capture.settings().await;
+                let expected: &[&[u8]] = if enabled {
+                    &[b"\x00u=1, i", b"\x04u=2", b"\x08u=3"]
+                } else {
+                    &[]
+                };
+                for (index, &payload) in expected.iter().enumerate() {
+                    let (kind, value) = capture.control_frame(index + 1).await;
+                    assert_eq!(kind, 0xf0700);
+                    assert_eq!(value.as_ref(), payload);
+                }
+                assert_eq!(
+                    capture.control_frame(expected.len() + 1).now_or_never(),
+                    None
+                );
+            };
+            let peer = async {
+                for (header, _) in requests {
+                    let (request, mut stream) = server
+                        .accept()
+                        .await
+                        .unwrap()
+                        .unwrap()
+                        .resolve_request()
+                        .await
+                        .unwrap();
+                    assert_eq!(
+                        request.headers().get("priority").map(|v| v.as_bytes()),
+                        header.map(str::as_bytes)
+                    );
+                    stream.send_response(Response::new(())).await.unwrap();
+                    stream.finish().await.unwrap();
+                }
+                let _ = server.accept().await;
+            };
+            tokio::select! {
+                () = client => {}
+                () = peer => panic!("server closed before requests completed"),
+            }
+        }
+    })
+    .await;
+}
+
+#[tokio::test]
 async fn configured_pseudo_order_reaches_peer_on_cloned_and_reused_senders() {
     use netty::http3::{PseudoId, PseudoOrder};
 

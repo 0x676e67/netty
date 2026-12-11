@@ -1,18 +1,19 @@
 //! HTTP/3 configuration for externally established QUIC connections.
 //!
-//! Configure pseudo-header ordering before the handshake:
+//! Configure pseudo-header ordering and request priorities before the handshake:
 //! ```
 //! use netty::http3::{Http3Options, PseudoId, PseudoOrder};
 //!
 //! let options = Http3Options::builder()
 //!     .headers_pseudo_order(PseudoOrder::builder().push(PseudoId::Method).build())
+//!     .send_priority_update(true)
 //!     .build();
 //! ```
 //! Extended CONNECT still uses [`Protocol`] in request extensions.
 
 pub use http3::{
     PseudoId, PseudoOrder, PseudoOrderBuilder, SettingId, SettingsOrder, SettingsOrderBuilder,
-    ext::Protocol,
+    ext::{PriorityUpdate, Protocol},
 };
 
 pub(crate) mod body;
@@ -70,6 +71,11 @@ pub struct Http3Options {
     /// Whether to send GREASE frames and settings. Defaults to `true`.
     pub send_grease: bool,
 
+    /// Enables initial `PRIORITY_UPDATE` frames for requests. Defaults to `false`.
+    /// When enabled, the client uses the [`PriorityUpdate`] request extension if present,
+    /// falling back to the `Priority` header. The header is sent as supplied.
+    pub send_priority_update: bool,
+
     /// Whether to advertise `SETTINGS_ENABLE_CONNECT_PROTOCOL`. Defaults to `false`.
     /// Sending Extended CONNECT requests still requires the peer to enable the protocol.
     pub enable_extended_connect: bool,
@@ -98,6 +104,7 @@ impl Default for Http3Options {
             qpack_max_table_capacity: None,
             qpack_blocked_streams: None,
             send_grease: true,
+            send_priority_update: false,
             enable_extended_connect: false,
             headers_pseudo_order: None,
             settings_order: None,
@@ -167,6 +174,14 @@ impl Http3OptionsBuilder {
     #[inline]
     pub fn send_grease(mut self, value: bool) -> Self {
         self.opts.send_grease = value;
+        self
+    }
+
+    /// Enables initial `PRIORITY_UPDATE` frames. Disabled by default.
+    /// A [`PriorityUpdate`] request extension takes precedence over the `Priority` header.
+    #[inline]
+    pub fn send_priority_update(mut self, value: bool) -> Self {
+        self.opts.send_priority_update = value;
         self
     }
 
