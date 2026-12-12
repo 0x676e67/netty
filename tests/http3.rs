@@ -2019,31 +2019,21 @@ async fn goaway_rejects_new_requests_but_drains_existing_response() {
 }
 
 #[tokio::test]
-async fn canceling_handshake_waiting_for_control_stream_closes_quic() {
+async fn dropping_connection_without_control_stream_credit_closes_quic() {
     bounded(async {
         let (_, mut server_config, client_config) = tls::config();
         let mut transport = quinn::TransportConfig::default();
         transport.max_concurrent_uni_streams(0_u32.into());
         server_config.transport_config(std::sync::Arc::new(transport));
-        let server_endpoint =
-            quinn::Endpoint::server(server_config, "127.0.0.1:0".parse().unwrap()).unwrap();
-        let client_endpoint = quic::Endpoint::client("127.0.0.1:0".parse().unwrap()).unwrap();
-        client_endpoint.set_default_client_config(client_config);
-        let client = client_endpoint
-            .connect(server_endpoint.local_addr().unwrap(), "localhost")
+        let (client, server, _endpoints) = quic_pair(server_config, client_config).await;
+        // The handshake completes before the control stream has credit. Keep both
+        // the sender and a separate QUIC handle alive to isolate the driver's drop.
+        let (tx, driver) = Builder::new(Exec)
+            .handshake::<_, ClientBody>(native::Connection::new(client.clone()))
+            .await
             .unwrap();
-        let (client, server) = tokio::join!(client, async {
-            server_endpoint.accept().await.unwrap().await.unwrap()
-        });
-        // Keep an independent handle alive: dropping the last QUIC handle alone
-        // must not be what makes the remote close observable.
-        let client = client.unwrap();
-        let mut handshake = Box::pin(
-            Builder::new(Exec)
-                .handshake::<_, ClientBody>(crate::native::Connection::new(client.clone())),
-        );
-        assert!(futures_util::poll!(&mut handshake).is_pending());
-        drop(handshake);
+        drop(driver);
+        assert!(tx.is_closed());
         match server.closed().await {
             quinn::ConnectionError::ApplicationClosed(error) => {
                 assert_eq!(
@@ -2051,7 +2041,7 @@ async fn canceling_handshake_waiting_for_control_stream_closes_quic() {
                     http3::error::Code::H3_NO_ERROR.value()
                 );
             }
-            error => panic!("unexpected handshake cancellation: {error}"),
+            error => panic!("unexpected connection close: {error}"),
         }
     })
     .await;

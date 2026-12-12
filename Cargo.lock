@@ -743,9 +743,9 @@ checksum = "fc0fef456e4baa96da950455cd02c081ca953b141298e41db3fc7e36b1da849c"
 
 [[package]]
 name = "http"
-version = "1.5.0"
+version = "1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "918d3568bebf352712bc2ef3d46a8bcf1a75b373be6539de198e9105cbbf9ce0"
+checksum = "a07dc2d082802d1782faa5b3c8ac252f3a4fc89f51e76c3f37dc2d1a5b857c05"
 dependencies = [
  "bytes",
  "itoa",
@@ -796,7 +796,7 @@ dependencies = [
 [[package]]
 name = "http3"
 version = "0.2.0"
-source = "git+https://github.com/0x676e67/http3?rev=96443870515f1e3e3189771c3442576db18226ed#96443870515f1e3e3189771c3442576db18226ed"
+source = "git+https://github.com/0x676e67/http3?rev=01f5c9c38943c7c18bbf53d33174344026d74b1b#01f5c9c38943c7c18bbf53d33174344026d74b1b"
 dependencies = [
  "bytes",
  "fastrand",
@@ -811,8 +811,7 @@ dependencies = [
 [[package]]
 name = "http3-datagram"
 version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1a2abb6925f94e1daa022400aecabcf6dd9d0b44e57a2bd42151890df6713736"
+source = "git+https://github.com/0x676e67/http3?rev=01f5c9c38943c7c18bbf53d33174344026d74b1b#01f5c9c38943c7c18bbf53d33174344026d74b1b"
 dependencies = [
  "bytes",
  "http3",
@@ -821,8 +820,7 @@ dependencies = [
 [[package]]
 name = "http3-quic"
 version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1fd84b52cab84a955dcc492306bfa204aa1adb6831b80efa20dc02fb3692674e"
+source = "git+https://github.com/0x676e67/http3?rev=01f5c9c38943c7c18bbf53d33174344026d74b1b#01f5c9c38943c7c18bbf53d33174344026d74b1b"
 dependencies = [
  "bytes",
  "futures-util",
@@ -1175,9 +1173,9 @@ dependencies = [
 
 [[package]]
 name = "pin-project-lite"
-version = "0.2.18"
+version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c938015719552d665fd0553b90d96cd7ff58e83e4c061ca99e6bb78865a72752"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pin-utils"
@@ -1614,9 +1612,9 @@ dependencies = [
 
 [[package]]
 name = "smallvec"
-version = "1.16.5"
+version = "1.16.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "149309498a5f7334b12ddae0cad8aba81ce785fe91755068867e017cf98fee46"
+checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
 name = "socket2"

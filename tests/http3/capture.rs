@@ -52,6 +52,19 @@ impl Capture {
     }
 
     pub async fn settings(&self) -> Vec<(u64, u64)> {
+        let (kind, payload) = self.control_frame(0).await;
+        assert_eq!(kind, 4, "SETTINGS must be first");
+        let mut payload = payload.as_ref();
+        let mut settings = Vec::new();
+        while !payload.is_empty() {
+            let id = varint(&mut payload).expect("setting id");
+            let value = varint(&mut payload).expect("setting value");
+            settings.push((id, value));
+        }
+        settings
+    }
+
+    pub async fn control_frame(&self, index: usize) -> (u64, Bytes) {
         std::future::poll_fn(|cx| {
             self.0.changed.register(cx.waker());
             for (&id, bytes) in self.0.streams.lock().unwrap().iter() {
@@ -62,23 +75,20 @@ impl Capture {
                 if varint(&mut bytes) != Some(0) {
                     continue;
                 }
-                let Some(kind) = varint(&mut bytes) else {
-                    continue;
-                };
-                assert_eq!(kind, 4, "SETTINGS must be first");
-                let Some(len) = varint(&mut bytes).and_then(|n| usize::try_from(n).ok()) else {
-                    continue;
-                };
-                let Some(mut payload) = bytes.get(..len) else {
-                    continue;
-                };
-                let mut settings = Vec::new();
-                while !payload.is_empty() {
-                    let id = varint(&mut payload).expect("setting id");
-                    let value = varint(&mut payload).expect("setting value");
-                    settings.push((id, value));
+                for i in 0..=index {
+                    let Some(kind) = varint(&mut bytes) else {
+                        break;
+                    };
+                    let Some(len) = varint(&mut bytes).and_then(|n| usize::try_from(n).ok()) else {
+                        break;
+                    };
+                    let Some(payload) = bytes.split_off(..len) else {
+                        break;
+                    };
+                    if i == index {
+                        return Poll::Ready((kind, Bytes::copy_from_slice(payload)));
+                    }
                 }
-                return Poll::Ready(settings);
             }
             Poll::Pending
         })
