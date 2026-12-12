@@ -309,7 +309,23 @@ async fn connector_establishes_tunnel() {
 
 #[tokio::test]
 async fn connector_reports_proxy_rejection() {
-    for status in [StatusCode::PROXY_AUTHENTICATION_REQUIRED, StatusCode::FOUND] {
+    let cases: [(StatusCode, &[(&str, &str)]); 2] = [
+        (
+            StatusCode::PROXY_AUTHENTICATION_REQUIRED,
+            &[
+                ("proxy-authenticate", "Basic realm=\"proxy\""),
+                ("proxy-authenticate", "Bearer"),
+            ],
+        ),
+        (
+            StatusCode::FOUND,
+            &[
+                ("location", "https://example.com/login"),
+                ("x-proxy-error", "blocked"),
+            ],
+        ),
+    ];
+    for (status, fields) in cases {
         let (client_io, server_io) = tokio::io::duplex(64);
         let service = service_fn(move |request: Request<hyper::body::Incoming>| {
             assert_request(
@@ -317,14 +333,10 @@ async fn connector_reports_proxy_rejection() {
                 "example.com:443",
                 &headers(&[("host", "example.com:443")]),
             );
-            async move {
-                Ok::<_, Infallible>(
-                    Response::builder()
-                        .status(status)
-                        .body(Empty::<Bytes>::new())
-                        .unwrap(),
-                )
-            }
+            let mut response = Response::new(Empty::<Bytes>::new());
+            *response.status_mut() = status;
+            *response.headers_mut() = headers(fields);
+            async move { Ok::<_, Infallible>(response) }
         });
         let server = async move {
             hyper::server::conn::http1::Builder::new()
@@ -347,17 +359,25 @@ async fn connector_reports_proxy_rejection() {
             poll_fn(|cx| connector.poll_ready(cx))
                 .await
                 .expect("connector ready");
-            match (
-                status,
-                connector.call("https://example.com".parse().unwrap()).await,
-            ) {
-                (
-                    StatusCode::PROXY_AUTHENTICATION_REQUIRED,
-                    Err(TunnelError::ProxyAuthRequired),
-                )
-                | (StatusCode::FOUND, Err(TunnelError::TunnelUnsuccessful(StatusCode::FOUND))) => {}
-                (_, Err(err)) => panic!("unexpected tunnel error: {err:?}"),
-                (_, Ok(_)) => panic!("rejected CONNECT established a tunnel"),
+            let err = connector
+                .call("https://example.com".parse().unwrap())
+                .await
+                .expect_err("rejected CONNECT established a tunnel");
+            assert!(
+                matches!(
+                    (status, &err),
+                    (
+                        StatusCode::PROXY_AUTHENTICATION_REQUIRED,
+                        TunnelError::ProxyAuthRequired(_)
+                    ) | (StatusCode::FOUND, TunnelError::TunnelUnsuccessful(_, _))
+                ),
+                "unexpected tunnel error: {err:?}"
+            );
+            assert_eq!(err.status(), Some(status));
+            let received = err.headers().expect("rejection headers");
+            let expected = headers(fields);
+            for name in expected.keys() {
+                assert_eq!(received.get_all(name), expected.get_all(name), "{name}");
             }
         };
         bounded(async { tokio::join!(server, client) }).await;
