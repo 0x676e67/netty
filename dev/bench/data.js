@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797042991630,
+  "lastUpdate": 1797044215537,
   "repoUrl": "https://github.com/0x676e67/netty",
   "entries": {
     "end_to_end": [
@@ -22571,6 +22571,114 @@ window.BENCHMARK_DATA = {
             "name": "http2_parallel_x10_res_1mb",
             "value": 4399045,
             "range": "± 118446.34",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "gngppz@gmail.com",
+            "name": "0x676e67",
+            "username": "0x676e67"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c8565670b70b11eeee484f55b0f8be6115ed7082",
+          "message": "fix(http2): keep client connection when adaptive window update finds SETTINGS pending (#252)\n\nWith the adaptive window, a BDP window size update while an earlier\nSETTINGS frame waits for its ACK made h2 return SendSettingsWhilePending,\nand the client connection closed with it. The window size is now kept and\nsent once the ACK has been read.\n\nCloses #4297\n\nLocal adaptation: netty #201 (cd93255) already defers the stream window\nupdate and polls the connection again after the ACK. The existing\nhttp2_adaptive_window_waits_for_settings_ack test covers this case.\nThis commit records the upstream fix without changing the tree.\n\nbackport: https://github.com/hyperium/hyper/commit/fca57ce2fd06196bdae7d9911ac058cd9f9f3599\n\nCo-authored-by: Atishay Kasliwal <61780293+atishay-kasliwal@users.noreply.github.com>",
+          "timestamp": "2026-12-12T10:54:19+08:00",
+          "tree_id": "f85916c4e400f9ea11a09cf590b8f9cf60fb3f66",
+          "url": "https://github.com/0x676e67/netty/commit/c8565670b70b11eeee484f55b0f8be6115ed7082"
+        },
+        "date": 1797044214618,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "http1_consecutive_x1_both_100kb",
+            "value": 70421,
+            "range": "± 1606.69",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_both_10mb",
+            "value": 4175716,
+            "range": "± 127821.25",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_empty",
+            "value": 19837,
+            "range": "± 449.47",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_req_10b",
+            "value": 21525,
+            "range": "± 535.24",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_empty",
+            "value": 31225,
+            "range": "± 3659.68",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_100kb",
+            "value": 94453,
+            "range": "± 1981.50",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_10b",
+            "value": 34400,
+            "range": "± 586.47",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_empty",
+            "value": 72504,
+            "range": "± 1199.53",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks",
+            "value": 6899422,
+            "range": "± 160323.24",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_adaptive_window",
+            "value": 27215892,
+            "range": "± 8617485.09",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_max_window",
+            "value": 6437447,
+            "range": "± 69934.04",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10mb",
+            "value": 45122441,
+            "range": "± 8681707.17",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_10mb",
+            "value": 49974868,
+            "range": "± 477778.43",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_1mb",
+            "value": 5264749,
+            "range": "± 97227.03",
             "unit": "ns/iter"
           }
         ]
