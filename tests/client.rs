@@ -6045,6 +6045,142 @@ mod conn {
         conn_task.abort();
     }
 
+    #[cfg(feature = "http2")]
+    #[tokio::test]
+    async fn h2_request_body_write_error() {
+        use futures_util::stream;
+
+        // One logical DATA chunk larger than http2 accepts, backed by a single page.
+        struct Zeros(usize);
+
+        impl Buf for Zeros {
+            fn remaining(&self) -> usize {
+                self.0
+            }
+
+            fn chunk(&self) -> &[u8] {
+                &[0; 4096][..self.0.min(4096)]
+            }
+
+            fn advance(&mut self, cnt: usize) {
+                self.0 = self.0.checked_sub(cnt).unwrap();
+            }
+        }
+
+        tokio::time::timeout(Duration::from_secs(5), async {
+            let (client_io, server_io, _) = setup_duplex_test_server();
+            let headers = Arc::new(Notify::new());
+            let reset = Arc::new(Notify::new());
+            let service = hyper::service::service_fn({
+                let headers = headers.clone();
+                let reset = reset.clone();
+                move |req: Request<hyper::body::Incoming>| {
+                    let headers = headers.clone();
+                    let reset = reset.clone();
+                    async move {
+                        match req.uri().path() {
+                            "/deferred" => {
+                                // Keep reading even if Hyper drops the service future on reset.
+                                tokio::spawn(async move {
+                                    headers.notify_one();
+                                    let error = req.into_body().collect().await.unwrap_err();
+                                    let cause = error
+                                        .source()
+                                        .unwrap()
+                                        .downcast_ref::<h2::Error>()
+                                        .unwrap();
+                                    assert_eq!(cause.reason(), Some(h2::Reason::INTERNAL_ERROR));
+                                    reset.notify_one();
+                                });
+                                future::pending().await
+                            }
+                            "/refused" => Err(h2::Error::from(h2::Reason::REFUSED_STREAM).into()),
+                            "/early" => {
+                                tokio::spawn(req.into_body().collect());
+                                Ok(Response::builder()
+                                    .status(StatusCode::PAYLOAD_TOO_LARGE)
+                                    .body(Full::new(Bytes::from_static(b"too large")))
+                                    .unwrap())
+                            }
+                            _ => {
+                                req.into_body().collect().await?;
+                                Ok::<_, Box<dyn Error + Send + Sync>>(
+                                    Response::new(Full::default()),
+                                )
+                            }
+                        }
+                    }
+                }
+            });
+            let server = tokio::spawn(
+                hyper::server::conn::http2::Builder::new(TokioExecutor)
+                    .serve_connection(TokioIo::new(server_io), service),
+            );
+            let (mut client, connection) = conn::http2::Builder::new(rt::TokioExecutor::new())
+                .handshake(client_io)
+                .await
+                .unwrap();
+            let connection = tokio::spawn(connection);
+
+            let mut failed_upload = async |path: &'static str, body| {
+                let request = Request::post(path).body(body).unwrap();
+                let err = client.try_send_request(request).await.unwrap_err();
+                assert!(err.message().is_none());
+                err.into_error()
+            };
+            let immediate = Full::new(Zeros(1 << 31)).map_err(io::Error::other).boxed();
+            let deferred = StreamBody::new(stream::once(async move {
+                headers.notified().await;
+                Ok(Frame::data(Zeros(1 << 31)))
+            }))
+            .boxed();
+            for (path, body) in [("/immediate", immediate), ("/deferred", deferred)] {
+                let err = failed_upload(path, body).await;
+                let source = err.source().unwrap();
+                let cause = source.downcast_ref::<::http2::Error>().unwrap();
+                assert!(cause.to_string().contains("payload too big"), "{cause}");
+            }
+            reset.notified().await;
+
+            let body = StreamBody::new(stream::iter([Err(io::Error::other("upload failed"))]));
+            let err = failed_upload("/user", body.boxed()).await;
+            assert!(err.is_user());
+            assert_eq!(err.source().unwrap().to_string(), "upload failed");
+
+            let body = StreamBody::new(stream::pending());
+            let err = failed_upload("/refused", body.boxed()).await;
+            let cause = err
+                .source()
+                .unwrap()
+                .downcast_ref::<::http2::Error>()
+                .unwrap();
+            assert!(cause.is_remote());
+            assert_eq!(cause.reason(), Some(::http2::Reason::REFUSED_STREAM));
+
+            // Fail the upload only after the caller has received the response.
+            let (tx, mut rx) = tokio::sync::mpsc::channel(1);
+            let body = StreamBody::new(stream::poll_fn(move |cx| rx.poll_recv(cx)));
+            let request = Request::post("/early").body(body.boxed()).unwrap();
+            let response = client.try_send_request(request).await.unwrap();
+            assert_eq!(response.status(), StatusCode::PAYLOAD_TOO_LARGE);
+            tx.send(Ok(Frame::data(Zeros(1 << 31)))).await.unwrap();
+            tx.closed().await;
+            assert_eq!(concat(response.into_body()).await.unwrap(), "too large");
+
+            let request = Request::get("/")
+                .body(Empty::new().map_err(io::Error::other).boxed())
+                .unwrap();
+            let response = client.try_send_request(request).await.unwrap();
+            assert_eq!(response.status(), StatusCode::OK);
+            drop(response);
+            drop(client);
+            connection.await.unwrap().unwrap();
+            server.await.unwrap().unwrap();
+        })
+        .await
+        .expect("a failed upload must not hang the request");
+    }
+
     // https://github.com/hyperium/hyper/issues/4040
     #[cfg(feature = "http2")]
     #[tokio::test]

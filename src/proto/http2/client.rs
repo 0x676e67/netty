@@ -7,7 +7,7 @@ use std::{
     ops::ControlFlow,
     pin::Pin,
     sync::{
-        Arc,
+        Arc, OnceLock,
         atomic::{AtomicBool, AtomicU8, Ordering},
     },
     task::{Context, Poll, Waker, ready},
@@ -66,12 +66,6 @@ type DoneTx = oneshot::Sender<Result<Dispatched>>;
 
 /// Settles with how dispatch ended. Dropped with the `Connection` future, which stops dispatch.
 type DoneRx = oneshot::Receiver<Result<Dispatched>>;
-
-/// Tells a spawned body pipe to reset its stream when the caller cancels the request.
-type PipeCancelTx = oneshot::Sender<()>;
-
-/// Settles once the caller cancels the request, or closes once its response settled.
-type PipeCancelRx = oneshot::Receiver<()>;
 
 pub(crate) async fn handshake<T, B, E>(
     io: T,
@@ -834,6 +828,35 @@ where
 // Dispatch never pins its fields, so it is `Unpin` whatever the executor is.
 impl<B: Body + 'static, E> Unpin for Dispatch<B, E> {}
 
+/// Shared only by the upload and its pending response.
+#[derive(Default)]
+struct PipeState {
+    canceled: AtomicBool,
+    waker: AtomicWaker,
+    error: OnceLock<Error>,
+}
+
+// ===== impl PipeState =====
+
+impl PipeState {
+    fn fail<B: Body>(self: Arc<Self>, pipe: Pin<&mut PipeToSendStream<B>>, error: Error) {
+        debug!("client request body error: {}", error);
+        let reason = error.h2_reason();
+        let user_error = error.is_user();
+        // A reset wakes the response, so hand it sole ownership of the error first.
+        let _ = self.error.set(error);
+        match Arc::into_inner(self) {
+            Some(state) if state.canceled.load(Ordering::Acquire) => {
+                pipe.send_reset(Reason::CANCEL)
+            }
+            // A late write failure must not discard an early response. A user
+            // body error still aborts the stream, including a streaming response.
+            Some(_) if !user_error => (),
+            _ => pipe.send_reset(reason),
+        }
+    }
+}
+
 pin_project! {
     pub struct PipeMap<S>
     where
@@ -843,7 +866,7 @@ pin_project! {
         pipe: PipeToSendStream<S>,
         #[pin]
         conn_drop_ref: Option<ConnDropRef>,
-        cancel_rx: Option<PipeCancelRx>,
+        state: Option<Arc<PipeState>>,
     }
 }
 
@@ -859,35 +882,22 @@ where
 
         let mut this = self.project();
 
-        // Check if the client cancelled the request (e.g. dropped the
-        // response future due to a timeout). If so, reset the h2 stream
-        // so that a RST_STREAM is sent and flow-control capacity is freed.
-        match this.cancel_rx.as_mut().map(|rx| Pin::new(rx).poll(cx)) {
-            Some(Poll::Ready(Ok(()))) => {
-                debug!("client request body send cancelled, resetting stream");
-                this.pipe.as_mut().send_reset(http2::Reason::CANCEL);
-                this.conn_drop_ref.take().expect(EXPECT_TAKEN_ONCE_MSG);
-                return Poll::Ready(());
-            }
-            Some(Poll::Ready(Err(_))) => {
-                // Sender dropped without cancelling (normal response or error).
-                // Stop polling the receiver.
-                *this.cancel_rx = None;
-            }
-            Some(Poll::Pending) | None => {}
-        }
-
-        match Pin::new(&mut this.pipe).poll(cx) {
-            Poll::Ready(result) => {
-                if let Err(_e) = result {
-                    debug!("client request body error: {}", _e);
-                }
-                drop(this.conn_drop_ref.take().expect(EXPECT_TAKEN_ONCE_MSG));
-                return Poll::Ready(());
-            }
-            Poll::Pending => (),
+        let state = this.state.as_ref().expect(EXPECT_TAKEN_ONCE_MSG);
+        state.waker.register(cx.waker());
+        let result = if state.canceled.load(Ordering::Acquire) {
+            debug!("client request body send cancelled, resetting stream");
+            this.pipe.as_mut().send_reset(Reason::CANCEL);
+            Ok(())
+        } else {
+            ready!(this.pipe.as_mut().poll(cx))
         };
-        Poll::Pending
+        let state = this.state.take().expect(EXPECT_TAKEN_ONCE_MSG);
+        state.waker.take();
+        if let Err(error) = result {
+            state.fail(this.pipe, error);
+        }
+        this.conn_drop_ref.take().expect(EXPECT_TAKEN_ONCE_MSG);
+        Poll::Ready(())
     }
 }
 
@@ -959,7 +969,7 @@ pin_project! {
         ping: Option<Recorder>,
         #[pin]
         send_stream: Option<Option<SendStream<SendBuf<<B as Body>::Data>>>>,
-        cancel_tx: Option<PipeCancelTx>,
+        pipe: Option<Arc<PipeState>>,
         connect_udp: bool,
         exec: E,
     }
@@ -968,8 +978,9 @@ pin_project! {
 impl<B: Body + 'static, E> ResponseFutMap<B, E> {
     /// Signal the pipe_task to reset the stream (e.g. on client cancellation).
     fn cancel(self: Pin<&mut Self>) {
-        if let Some(cancel_tx) = self.project().cancel_tx.take() {
-            let _ = cancel_tx.send(());
+        if let Some(pipe) = self.project().pipe.take() {
+            pipe.canceled.store(true, Ordering::Release);
+            pipe.waker.wake();
         }
     }
 }
@@ -985,6 +996,7 @@ where
         let mut this = self.project();
 
         let result = ready!(this.fut.poll(cx));
+        let pipe = this.pipe.take();
 
         let ping = this.ping.take().expect("Future polled twice");
         let send_stream = this.send_stream.take().expect("Future polled twice");
@@ -1055,6 +1067,15 @@ where
             Err(err) => {
                 ping.ensure_not_timed_out().map_err(|e| (e, None))?;
 
+                // Only a reset we sent for a failed upload can stand in for its error.
+                if err.is_reset()
+                    && !err.is_remote()
+                    && !err.is_library()
+                    && let Some(pipe) = pipe.and_then(Arc::into_inner)
+                    && let Some(error) = pipe.error.into_inner()
+                {
+                    return Poll::Ready(Err((error, None)));
+                }
                 debug!("client response error: {}", err);
                 Poll::Ready(Err((Error::new_h2(err), None::<Request<B>>)))
             }
@@ -1137,9 +1158,7 @@ where
     fn poll_pipe(&mut self, f: FutCtx<B>) -> SendWhen<B, E> {
         let ping = self.ping.clone();
 
-        // Lets the response tell a spawned body pipe to reset the stream when the client
-        // cancels the request.
-        let mut pipe_cancel_tx = None;
+        let mut pipe_state = None;
 
         let send_stream = if !f.is_connect {
             if !f.eos {
@@ -1149,16 +1168,21 @@ where
                 // no waker: one left on the stream would wake dispatch as the connection
                 // writes the request, and a pending pipe registers its own task's.
                 match Pin::new(&mut pipe).poll(&mut Context::from_waker(Waker::noop())) {
-                    Poll::Ready(_) => (),
+                    Poll::Ready(Ok(())) => (),
+                    Poll::Ready(Err(error)) => {
+                        let state = Arc::new(PipeState::default());
+                        state.clone().fail(Pin::new(&mut pipe), error);
+                        pipe_state = Some(state);
+                    }
                     Poll::Pending => {
-                        let (cancel_tx, cancel_rx) = oneshot::channel::<()>();
-                        pipe_cancel_tx = Some(cancel_tx);
+                        let state = Arc::new(PipeState::default());
+                        pipe_state = Some(state.clone());
                         let conn_drop_ref = self.conn_drop_ref.clone();
 
                         let pipe = PipeMap {
                             pipe,
                             conn_drop_ref: Some(conn_drop_ref),
-                            cancel_rx: Some(cancel_rx),
+                            state: Some(state),
                         };
                         // The rest of the body is piped on a task of its own.
                         (self.spawn_pipe)(&mut self.executor, pipe);
@@ -1178,7 +1202,7 @@ where
                 is_head: f.is_head,
                 ping: Some(ping),
                 send_stream: Some(send_stream),
-                cancel_tx: pipe_cancel_tx,
+                pipe: pipe_state,
                 connect_udp: f.connect_udp,
                 exec: self.executor.clone(),
             },
