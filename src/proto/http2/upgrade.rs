@@ -413,6 +413,10 @@ impl AsyncRead for H2Upgraded {
         let cnt = std::cmp::min(this.buf.len(), read_buf.remaining());
         read_buf.put_slice(&this.buf[..cnt]);
         this.buf.advance(cnt);
+        if this.buf.is_empty() {
+            // An empty slice still holds the received frame's memory.
+            this.buf = Bytes::new();
+        }
         let _ = recv.flow_control().release_capacity(cnt);
         Poll::Ready(Ok(()))
     }
