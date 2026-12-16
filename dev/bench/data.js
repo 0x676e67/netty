@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797044215537,
+  "lastUpdate": 1797392610855,
   "repoUrl": "https://github.com/0x676e67/netty",
   "entries": {
     "end_to_end": [
@@ -22679,6 +22679,114 @@ window.BENCHMARK_DATA = {
             "name": "http2_parallel_x10_res_1mb",
             "value": 5264749,
             "range": "± 97227.03",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "gngppz@gmail.com",
+            "name": "0x676e67",
+            "username": "0x676e67"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b5b6b5f4e4df1e25c086cd88b7d87f4b17c43826",
+          "message": "perf(http2): release a read frame's memory in upgraded streams (#261)\n\nAn upgraded HTTP/2 stream kept the empty remainder of the last DATA\npayload it read. That slice still referenced the connection buffer the\nframe was decoded from, so an idle upgraded stream held that memory\nuntil its next frame arrived.\n\nLocal adaptation: Use the existing `this` binding for the receive buffer\nin netty's `AsyncRead::poll_read` implementation.\n\nbackport: https://github.com/hyperium/hyper/commit/2a6eef70dfab92c47225e7ed66a22800de2b9ee0\n\nCo-authored-by: Alexander Emelin <frvzmb@gmail.com>",
+          "timestamp": "2026-12-16T11:41:30+08:00",
+          "tree_id": "2ec77471d4394155641834d659f313d988c4ebba",
+          "url": "https://github.com/0x676e67/netty/commit/b5b6b5f4e4df1e25c086cd88b7d87f4b17c43826"
+        },
+        "date": 1797392610267,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "http1_consecutive_x1_both_100kb",
+            "value": 54668,
+            "range": "± 2576.49",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_both_10mb",
+            "value": 3463241,
+            "range": "± 205322.49",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_empty",
+            "value": 17497,
+            "range": "± 198.53",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_req_10b",
+            "value": 18172,
+            "range": "± 261.59",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_empty",
+            "value": 20888,
+            "range": "± 528.41",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_100kb",
+            "value": 67447,
+            "range": "± 1285.05",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_10b",
+            "value": 22184,
+            "range": "± 408.61",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_empty",
+            "value": 54585,
+            "range": "± 1368.10",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks",
+            "value": 5516595,
+            "range": "± 12376672.10",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_adaptive_window",
+            "value": 5525456,
+            "range": "± 8328102.03",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_max_window",
+            "value": 5273703,
+            "range": "± 57412.00",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10mb",
+            "value": 38864068,
+            "range": "± 8442061.78",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_10mb",
+            "value": 43223589,
+            "range": "± 1422406.69",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_1mb",
+            "value": 4381908,
+            "range": "± 61413.00",
             "unit": "ns/iter"
           }
         ]
