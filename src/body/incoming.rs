@@ -210,56 +210,6 @@ impl fmt::Debug for Incoming {
 
 #[cfg(test)]
 mod tests {
-    #[cfg(all(feature = "nightly", not(miri)))]
-    extern crate test;
-    #[cfg(all(feature = "nightly", not(miri)))]
-    use std::pin::Pin;
-
-    #[cfg(all(feature = "nightly", not(miri)))]
-    use bytes::Bytes;
-
-    #[cfg(all(feature = "nightly", not(miri)))]
-    #[bench]
-    fn bench_channel_create_and_drop(b: &mut test::Bencher) {
-        b.iter(|| {
-            let _ = test::black_box(Incoming::h1(
-                DecodedLength::CHUNKED,
-                /* wanter = */ false,
-            ));
-        });
-    }
-
-    #[cfg(all(feature = "nightly", not(miri)))]
-    #[bench]
-    fn bench_channel_data_handoff(b: &mut test::Bencher) {
-        let (mut tx, mut body) = Incoming::h1(DecodedLength::CHUNKED, /* wanter = */ false);
-        let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
-
-        b.iter(|| {
-            assert!(tx.poll_ready(&mut cx).is_ready());
-            tx.send_data(Bytes::from_static(b"hello world")).unwrap();
-            let frame = match Pin::new(&mut body).poll_frame(&mut cx) {
-                Poll::Ready(Some(Ok(frame))) => frame,
-                unexpected => panic!("unexpected body poll: {unexpected:?}"),
-            };
-            test::black_box(frame);
-        });
-    }
-
-    #[cfg(all(feature = "nightly", not(miri)))]
-    #[bench]
-    fn bench_channel_want_transition(b: &mut test::Bencher) {
-        let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
-
-        b.iter(|| {
-            let (mut tx, mut body) = Incoming::h1(DecodedLength::CHUNKED, /* wanter = */ true);
-            assert!(tx.poll_ready(&mut cx).is_pending());
-            assert!(Pin::new(&mut body).poll_frame(&mut cx).is_pending());
-            assert!(tx.poll_ready(&mut cx).is_ready());
-            let _ = test::black_box((tx, body));
-        });
-    }
-
     use std::{mem, task::Poll};
 
     use http_body_util::BodyExt;
@@ -283,6 +233,49 @@ mod tests {
         pub(crate) fn abort(mut self) {
             self.send_error(Error::new_body_write_aborted());
         }
+    }
+
+    // Incoming::h1 is private, so run these microbenchmarks in the library test binary.
+    #[cfg(not(miri))]
+    #[test]
+    #[ignore = "cargo test --release --lib bench_channel -- --ignored --nocapture"]
+    fn bench_channel() {
+        use std::{
+            pin::Pin,
+            task::{Context, Waker},
+        };
+
+        use bytes::Bytes;
+        use criterion::Criterion;
+
+        let mut criterion = Criterion::default();
+        let mut cx = Context::from_waker(Waker::noop());
+        criterion.bench_function("bench_channel_create_and_drop", |b| {
+            b.iter(Incoming::channel);
+        });
+
+        let (mut tx, mut body) = Incoming::channel();
+        criterion.bench_function("bench_channel_data_handoff", |b| {
+            b.iter(|| {
+                assert!(tx.poll_ready(&mut cx).is_ready());
+                tx.send_data(Bytes::from_static(b"hello world")).unwrap();
+                match Pin::new(&mut body).poll_frame(&mut cx) {
+                    Poll::Ready(Some(Ok(frame))) => frame,
+                    unexpected => panic!("unexpected body poll: {unexpected:?}"),
+                }
+            });
+        });
+
+        criterion.bench_function("bench_channel_want_transition", |b| {
+            b.iter(|| {
+                let (mut tx, mut body) =
+                    Incoming::h1(DecodedLength::CHUNKED, /* wanter = */ true);
+                assert!(tx.poll_ready(&mut cx).is_pending());
+                assert!(Pin::new(&mut body).poll_frame(&mut cx).is_pending());
+                assert!(tx.poll_ready(&mut cx).is_ready());
+                (tx, body)
+            });
+        });
     }
 
     #[test]
