@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798081737147,
+  "lastUpdate": 1798081745831,
   "repoUrl": "https://github.com/0x676e67/netty",
   "entries": {
     "end_to_end": [
@@ -23003,6 +23003,114 @@ window.BENCHMARK_DATA = {
             "name": "http2_parallel_x10_res_1mb",
             "value": 4237471,
             "range": "± 122327.24",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "765daf76403f28519177a15e0658379b8b8cff5a",
+          "message": "chore(deps): bump smallvec from 1.16.6 to 1.16.7 (#263)\n\nBumps [smallvec](https://github.com/smallvec/smallvec) from 1.16.6 to 1.16.7.\n- [Release notes](https://github.com/smallvec/smallvec/releases)\n- [Commits](https://github.com/smallvec/smallvec/compare/v1.16.6...v1.16.7)\n\n---\nupdated-dependencies:\n- dependency-name: smallvec\n  dependency-version: 1.16.7\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-24T11:06:54+08:00",
+          "tree_id": "c80e0f4295e34b2f2cd7d02403503ee2bc1fc93b",
+          "url": "https://github.com/0x676e67/netty/commit/765daf76403f28519177a15e0658379b8b8cff5a"
+        },
+        "date": 1798081744214,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "http1_consecutive_x1_both_100kb",
+            "value": 25330,
+            "range": "± 632.94",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_both_10mb",
+            "value": 2830386,
+            "range": "± 32399.49",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_empty",
+            "value": 6897,
+            "range": "± 139.87",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_req_10b",
+            "value": 7496,
+            "range": "± 91.90",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_empty",
+            "value": 10412,
+            "range": "± 127.14",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_100kb",
+            "value": 32472,
+            "range": "± 201.17",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_10b",
+            "value": 11150,
+            "range": "± 147.82",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_empty",
+            "value": 42465,
+            "range": "± 1060.80",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks",
+            "value": 11225563,
+            "range": "± 16254000.30",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_adaptive_window",
+            "value": 11370669,
+            "range": "± 12728821.84",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_max_window",
+            "value": 2932712,
+            "range": "± 60580.20",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10mb",
+            "value": 26565051,
+            "range": "± 39573190.39",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_10mb",
+            "value": 23679649,
+            "range": "± 701671.67",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_1mb",
+            "value": 2722558,
+            "range": "± 11428.66",
             "unit": "ns/iter"
           }
         ]
