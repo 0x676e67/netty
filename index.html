@@ -81,7 +81,7 @@
                     <div class="legend">
                         <span class="time">Run time</span>
                         <span class="median" id="median-label">Median <strong id="median"></strong></span>
-                        <span id="setup" hidden>TCP_NODELAY at both ends since <a id="since"></a></span>
+                        <span id="setup" hidden><span id="setup-name"></span> since <a id="since"></a></span>
                         <span class="hint">Lower is better</span>
                     </div>
                     <div id="plot">
@@ -129,11 +129,14 @@
                         <code id="identifier"></code>. Parallel cases time all ten requests together.
                         The <a href="https://github.com/0x676e67/netty/blob/main/bench/end_to_end.rs">benchmark</a>
                         runs the netty client and a Hyper server on the same machine.</p>
-                    <p>Points follow publication order at equal intervals. The dashed line marks the median of the visible runs
-                        with the current TCP setting.
-                        <span id="setup-note" hidden>The vertical line marks the first HTTP/2 run with TCP_NODELAY
-                            enabled on both the client and server. The comparison restarts there.</span>
-                        Spread is the difference between the largest and smallest sample reported by Rust's test harness.</p>
+                    <p>Points follow publication order at equal intervals. The dashed line shows the median of visible runs
+                        with the current measurement setup.</p>
+                    <p id="setup-note" hidden>The vertical line marks the start of a new baseline.
+                        <span id="nodelay-note" hidden>The HTTP/2 client and server both enable TCP_NODELAY
+                            from this point on.</span>
+                        The chart keeps earlier results separate and restarts comparisons here.</p>
+                    <p>Spread is the standard deviation for Criterion runs. For results from Rust's built-in test harness,
+                        it is the difference between the largest and smallest sample.</p>
                     <p>Change compares each run with the previous recorded run of a different commit.
                         Runner hardware and load can vary. Recheck large changes on the same machine before drawing conclusions.</p>
                 </details>

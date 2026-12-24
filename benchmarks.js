@@ -73,7 +73,10 @@ function buildCatalog() {
             const item = series.get(bench.name);
             const last = item.points.at(-1);
             const point = { run, bench };
-            if (item.protocol === "HTTP/2" && run.http2TcpNoDelay && !last?.run.http2TcpNoDelay) {
+            const criterion = run.tool === "criterion" && last?.run.tool !== "criterion";
+            const noDelay = item.protocol === "HTTP/2" && run.http2TcpNoDelay && !last?.run.http2TcpNoDelay;
+            if (criterion || noDelay) {
+                point.setup = [criterion && "Criterion", noDelay && "TCP_NODELAY"].filter(Boolean).join(" + ");
                 item.baseline = point;
             } else {
                 point.previous = last?.run.commit.id === run.commit.id ? last.previous : last?.bench.value;
@@ -123,7 +126,12 @@ function selectCase() {
     byId("description").textContent = current.description;
     byId("setup").hidden = !current.baseline;
     byId("setup-note").hidden = !current.baseline;
-    if (current.baseline) commitLink(byId("since"), current.baseline.run.commit);
+    if (current.baseline) {
+        const { setup, run } = current.baseline;
+        byId("setup-name").textContent = setup;
+        byId("nodelay-note").hidden = current.protocol !== "HTTP/2" || !run.http2TcpNoDelay;
+        commitLink(byId("since"), run.commit);
+    }
     document.title = `${current.protocol} · ${current.label} — netty benchmarks`;
     byId("ranges").lastElementChild.textContent = `All (${current.points.length})`;
     page = 0;
@@ -185,12 +193,14 @@ function draw() {
             .textContent = visible[index].run.commit.id.slice(0, 7);
     }
 
-    // Don't join or average measurements across the HTTP/2 fixture change.
+    // Comparisons and the trend line restart when the measurement setup changes.
     if (boundary >= 0) {
         const xx = x(boundary);
         svg("line", { x1: xx, x2: xx, y1: padding - 8, y2: bottom, class: "switch" });
-        const anchor = xx > width / 2 ? "end" : "start";
-        svg("text", { x: xx, y: 14, "text-anchor": anchor, class: "switch-label" }).textContent = "TCP_NODELAY";
+        const label = svg("text", { y: 14, class: "switch-label" });
+        label.textContent = current.baseline.setup;
+        const labelWidth = label.getComputedTextLength();
+        label.setAttribute("x", Math.max(4, Math.min(xx - labelWidth / 2, right - labelWidth)));
     }
     if (sorted.length > 1) {
         svg("line", { x1: x(Math.max(0, boundary)), x2: right, y1: y(median), y2: y(median), class: "baseline" });
@@ -273,10 +283,11 @@ function renderRuns() {
         // In the earliest results the ± prefix was decoded with the wrong encoding.
         const range = Number(bench.range?.split(" ").at(-1));
         spread.textContent = Number.isFinite(range) ? duration(range) : "—";
+        spread.title = run.tool === "criterion" ? "Standard deviation" : "Maximum minus minimum";
         const change = row.insertCell();
         if (point === current.baseline) {
             change.textContent = "Baseline";
-            change.title = "First run with TCP_NODELAY enabled at both ends";
+            change.title = "First run with " + point.setup;
         } else if (previous) {
             const percent = (bench.value / previous - 1) * 100;
             change.textContent = (percent > 0 ? "+" : "") + percent.toFixed(1) + "%";
