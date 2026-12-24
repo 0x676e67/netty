@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Benchmarks · netty</title>
+    <link rel="stylesheet" href="benchmarks.css">
+    <script defer src="dev/bench/data.js"></script>
+    <script defer src="benchmarks.js"></script>
+</head>
+<body>
+    <a class="skip" href="#content">Skip to chart</a>
+    <header>
+        <a class="brand" href="#" aria-label="netty benchmarks home">
+            <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+                <path d="M4 24V8l24 16V8" stroke-width="3.5"/>
+                <circle cx="4" cy="24" r="3"/><circle cx="28" cy="8" r="3"/>
+            </svg>
+            netty
+        </a>
+        <span class="section-name">Benchmarks</span>
+        <nav aria-label="Project">
+            <a href="https://docs.rs/netty/latest/netty/">API docs
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+            </a>
+            <a href="https://github.com/0x676e67/netty">GitHub
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+            </a>
+            <button id="theme" aria-label="Toggle dark theme" title="Toggle dark theme">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path class="moon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>
+                    <g class="sun">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+                    </g>
+                </svg>
+            </button>
+        </nav>
+    </header>
+    <div class="layout">
+        <aside>
+            <button id="browse" aria-controls="catalog" aria-expanded="false">
+                Browse benchmarks
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="catalog">
+                <label class="search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>
+                    </svg>
+                    <input id="filter" type="search" placeholder="Filter benchmarks" aria-label="Filter benchmarks" aria-keyshortcuts="/">
+                    <kbd>/</kbd>
+                </label>
+                <nav id="cases" aria-label="Benchmarks"></nav>
+                <p id="no-match" role="status" hidden>No matching benchmarks. Try “upload” or “http2”.</p>
+            </div>
+        </aside>
+        <main id="content" tabindex="-1">
+            <p id="status" role="status">Loading benchmark results…</p>
+            <noscript>Enable JavaScript to view the charts or <a href="dev/bench/data.js">open the raw results</a>.</noscript>
+            <div id="results" hidden>
+                <div class="title">
+                    <h1><span id="protocol"></span> <span class="sep">::</span> <span id="name"></span></h1>
+                    <a id="permalink" aria-label="Link to this benchmark" title="Link to this benchmark">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m10 14 4-4m-5 0 5-5a4 4 0 0 1 5 6l-3 3m-1 0-5 5a4 4 0 1 1-5-6l3-3"/>
+                        </svg>
+                    </a>
+                </div>
+                <p id="description"></p>
+                <section aria-labelledby="chart-heading">
+                    <div class="toolbar">
+                        <h2 id="chart-heading">Time per iteration</h2>
+                        <div id="ranges" role="group" aria-label="Runs to display">
+                            <button value="30" aria-pressed="true">30 runs</button>
+                            <button value="90" aria-pressed="false">90 runs</button>
+                            <button value="0" aria-pressed="false">All</button>
+                        </div>
+                    </div>
+                    <div class="legend">
+                        <span class="time">Run time</span>
+                        <span class="median" id="median-label">Median <strong id="median"></strong></span>
+                        <span id="setup" hidden>TCP_NODELAY at both ends since <a id="since"></a></span>
+                        <span class="hint">Lower is better</span>
+                    </div>
+                    <div id="plot">
+                        <svg id="chart" aria-hidden="true"></svg>
+                        <input id="cursor" type="range" min="0" aria-label="Inspect a run" aria-describedby="inspection">
+                    </div>
+                    <div id="inspection">
+                        <strong id="duration"></strong>
+                        <a id="revision"></a>
+                        <span id="subject"></span>
+                        <time id="date"></time>
+                    </div>
+                </section>
+                <section aria-labelledby="history-heading">
+                    <div class="toolbar">
+                        <h2 id="history-heading">Run history</h2>
+                        <button id="download" title="Download all benchmarks as JSON">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
+                            </svg>
+                            Download JSON
+                        </button>
+                    </div>
+                    <table aria-labelledby="history-heading">
+                        <thead>
+                            <tr>
+                                <th scope="col">Commit</th>
+                                <th scope="col">Date <span>(UTC)</span></th>
+                                <th scope="col">Time / iter</th>
+                                <th scope="col">Spread</th>
+                                <th scope="col">Change</th>
+                            </tr>
+                        </thead>
+                        <tbody id="runs"></tbody>
+                    </table>
+                    <div class="pagination">
+                        <span id="count" role="status"></span>
+                        <button id="newer">Newer</button>
+                        <button id="older">Older</button>
+                    </div>
+                </section>
+                <details class="method">
+                    <summary>How to read these results</summary>
+                    <p>Each point is the median time for one iteration of
+                        <code id="identifier"></code>. Parallel cases time all ten requests together.
+                        The <a href="https://github.com/0x676e67/netty/blob/main/bench/end_to_end.rs">benchmark</a>
+                        runs the netty client and a Hyper server on the same machine.</p>
+                    <p>Points follow publication order at equal intervals. The dashed line marks the median of the visible runs
+                        with the current TCP setting.
+                        <span id="setup-note" hidden>The vertical line marks the first HTTP/2 run with TCP_NODELAY
+                            enabled on both the client and server. The comparison restarts there.</span>
+                        Spread is the difference between the largest and smallest sample reported by Rust's test harness.</p>
+                    <p>Change compares each run with the previous recorded run of a different commit.
+                        Runner hardware and load can vary. Recheck large changes on the same machine before drawing conclusions.</p>
+                </details>
+                <footer>
+                    <a href="https://github.com/0x676e67/netty/actions/workflows/bench.yml">Benchmark workflow</a>
+                    <span id="updated"></span>
+                </footer>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
