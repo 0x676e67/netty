@@ -41,6 +41,7 @@ fn main() {
 
 - [Protocol API][protocol-api]
 - [Runtime contracts](https://docs.rs/netty/latest/netty/rt/)
+- [HTTP/1 and HTTP/2 benchmarks](https://0x676e67.github.io/netty/)
 
 ## License
 

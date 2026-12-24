@@ -313,6 +313,8 @@ impl Opts {
         let mut client = rt.block_on(async {
             if self.http2 {
                 let tcp = tokio::net::TcpStream::connect(&addr).await.unwrap();
+                // Enable TCP_NODELAY at both ends to avoid ~40 ms stalls during chunked uploads.
+                tcp.set_nodelay(true).unwrap();
 
                 let (tx, conn) = netty::conn::http2::Builder::new(rt::TokioExecutor::new())
                     .options(
@@ -419,15 +421,15 @@ fn spawn_server(rt: &tokio::runtime::Runtime, opts: &Opts) -> SocketAddr {
     rt.spawn(async move {
         let _ = &opts;
         while let Ok((sock, _)) = listener.accept().await {
-            let io = tokiort::TokioIo::new(sock);
             if opts.http2 {
+                sock.set_nodelay(true).unwrap();
                 tokio::spawn(
                     hyper::server::conn::http2::Builder::new(tokiort::TokioExecutor)
                         .initial_stream_window_size(opts.http2_stream_window)
                         .initial_connection_window_size(opts.http2_conn_window)
                         .adaptive_window(opts.http2_adaptive_window)
                         .serve_connection(
-                            io,
+                            tokiort::TokioIo::new(sock),
                             service_fn(move |req: Request<hyper::body::Incoming>| async move {
                                 let mut req_body = req.into_body();
                                 while let Some(_chunk) = req_body.frame().await {}
@@ -439,7 +441,7 @@ fn spawn_server(rt: &tokio::runtime::Runtime, opts: &Opts) -> SocketAddr {
                 );
             } else {
                 tokio::spawn(hyper::server::conn::http1::Builder::new().serve_connection(
-                    io,
+                    tokiort::TokioIo::new(sock),
                     service_fn(move |req: Request<hyper::body::Incoming>| async move {
                         let mut req_body = req.into_body();
                         while let Some(_chunk) = req_body.frame().await {}
