@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798095400705,
+  "lastUpdate": 1798108340275,
   "repoUrl": "https://github.com/0x676e67/netty",
   "entries": {
     "end_to_end": [
@@ -23350,6 +23350,124 @@ window.BENCHMARK_DATA = {
           "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
         },
         "runId": "51530797959"
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1fe9be2718c754237c663265f592feacc84d96d6",
+          "message": "chore(deps): bump tokio from 1.54.1 to 1.55.0 (#259)\n\nBumps [tokio](https://github.com/tokio-rs/tokio) from 1.54.1 to 1.55.0.\n- [Release notes](https://github.com/tokio-rs/tokio/releases)\n- [Commits](https://github.com/tokio-rs/tokio/compare/tokio-1.54.1...tokio-1.55.0)\n\n---\nupdated-dependencies:\n- dependency-name: tokio\n  dependency-version: 1.54.2\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-24T18:29:42+08:00",
+          "tree_id": "f2604a1e952335b0eada029cee1d4e75fe56df62",
+          "url": "https://github.com/0x676e67/netty/commit/1fe9be2718c754237c663265f592feacc84d96d6"
+        },
+        "date": 1798108340275,
+        "tool": "criterion",
+        "benches": [
+          {
+            "name": "http1_consecutive_x1_both_100kb",
+            "value": 24904.006940427993,
+            "range": "± 54.32",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_both_10mb",
+            "value": 3124867.923076923,
+            "range": "± 5864.23",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_empty",
+            "value": 6726.819307832423,
+            "range": "± 37.92",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_req_10b",
+            "value": 7353.195340501792,
+            "range": "± 37.42",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_empty",
+            "value": 10509.849196355826,
+            "range": "± 31.82",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_100kb",
+            "value": 32161.955729166668,
+            "range": "± 87.48",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_10b",
+            "value": 11258.06852189781,
+            "range": "± 22.49",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_empty",
+            "value": 42884.6951048951,
+            "range": "± 187.67",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks",
+            "value": 3113334.1923076925,
+            "range": "± 17373.76",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_adaptive_window",
+            "value": 3181032.785714286,
+            "range": "± 7161.30",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_max_window",
+            "value": 3074497.025,
+            "range": "± 19129.56",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10mb",
+            "value": 27279777,
+            "range": "± 219771.67",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_10mb",
+            "value": 24850467,
+            "range": "± 72580.24",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_1mb",
+            "value": 2598688.277777778,
+            "range": "± 9885.97",
+            "unit": "ns/iter"
+          }
+        ],
+        "http2TcpNoDelay": true,
+        "runner": {
+          "cpu": "Intel(R) Xeon(R) 6975P-C",
+          "cores": 4,
+          "image": "ubuntu26",
+          "imageVersion": "20261214.36.1",
+          "kernel": "7.0.0-1021-aws",
+          "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+        },
+        "runId": "51565898252"
       }
     ]
   }
