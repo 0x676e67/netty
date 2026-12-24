@@ -69,6 +69,7 @@ tracing = { version = "0.1", default-features = false, optional = true }
 
 [dev-dependencies]
 compio = { version = "0.19.2", features = ["io", "io-compat", "runtime", "time"] }
+criterion = { version = "0.8.2", default-features = false }
 send_wrapper = "0.6.0"
 socket2 = "0.6.5"
 h3 = "=0.0.8"
@@ -110,11 +111,13 @@ tracing-subscriber = "0.3"
 [[bench]]
 name = "body"
 path = "bench/body.rs"
+harness = false
 
 [[bench]]
 name = "end_to_end"
 path = "bench/end_to_end.rs"
 required-features = ["http2"]
+harness = false
 
 [[bench]]
 name = "http3"

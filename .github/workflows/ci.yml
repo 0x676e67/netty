@@ -17,18 +17,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions-rs/toolchain@v1
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: stable
-          override: true
-          components: rustfmt, clippy
+          components: clippy
       - uses: dtolnay/rust-toolchain@nightly
         with:
           components: rustfmt
       - name: Style check
         run: cargo +nightly fmt --all -- --check
       - name: Clippy check
-        run: cargo +stable clippy --all-features --tests --bins --lib -- -D warnings
+        run: cargo +stable clippy --all-features --all-targets -- -D warnings
+      - name: Test benchmark reporting
+        run: node --test bench/record.test.mjs
 
   test:
     name: Test ${{ matrix.rust }} on ${{ matrix.os }}
@@ -48,11 +48,11 @@ jobs:
         include:
           - rust: stable
             features: "--features full"
+            benches: true
           - rust: beta
             features: "--features full"
           - rust: nightly
             features: "--features full"
-            benches: true
 
     runs-on: ${{ matrix.os }}
 
