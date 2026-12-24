@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798081745831,
+  "lastUpdate": 1798094195686,
   "repoUrl": "https://github.com/0x676e67/netty",
   "entries": {
     "end_to_end": [
@@ -23114,6 +23114,124 @@ window.BENCHMARK_DATA = {
             "unit": "ns/iter"
           }
         ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "gngppz@gmail.com",
+            "name": "0x676e67",
+            "username": "0x676e67"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "7befe9edb17ca4c9c385e59f75503efd27b2b3ce",
+          "message": "perf(bench): migrate benchmarks to Criterion on stable Rust (#267)",
+          "timestamp": "2026-12-24T14:33:56+08:00",
+          "tree_id": "fff4e1ec46e0939d10de7dcdb69d93f817efae9f",
+          "url": "https://github.com/0x676e67/netty/commit/7befe9edb17ca4c9c385e59f75503efd27b2b3ce"
+        },
+        "date": 1798094195686,
+        "tool": "criterion",
+        "benches": [
+          {
+            "name": "http1_consecutive_x1_both_100kb",
+            "value": 35647.72947976879,
+            "range": "± 1014.40",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_both_10mb",
+            "value": 3764102.588235294,
+            "range": "± 57982.36",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_empty",
+            "value": 10143.373006050606,
+            "range": "± 120.18",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_req_10b",
+            "value": 10998.342032967033,
+            "range": "± 91.39",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_empty",
+            "value": 15108.546262254902,
+            "range": "± 33.60",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_100kb",
+            "value": 42720.005208333336,
+            "range": "± 462.52",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_10b",
+            "value": 16072.464472700074,
+            "range": "± 97.33",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_empty",
+            "value": 58931.48532388664,
+            "range": "± 414.25",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks",
+            "value": 4278835.777777778,
+            "range": "± 28517.82",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_adaptive_window",
+            "value": 4337347.909090909,
+            "range": "± 39874.31",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_max_window",
+            "value": 4220240.388888889,
+            "range": "± 29613.82",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10mb",
+            "value": 32943537,
+            "range": "± 170973.55",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_10mb",
+            "value": 31067408,
+            "range": "± 198733.26",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_1mb",
+            "value": 3246746.9,
+            "range": "± 24283.83",
+            "unit": "ns/iter"
+          }
+        ],
+        "http2TcpNoDelay": true,
+        "runner": {
+          "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+          "cores": 4,
+          "image": "ubuntu26",
+          "imageVersion": "20261214.36.1",
+          "kernel": "7.0.0-1024-azure",
+          "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+        },
+        "runId": "51527697476"
       }
     ]
   }
