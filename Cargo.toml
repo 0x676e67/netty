@@ -73,7 +73,7 @@ criterion = { version = "0.8.2", default-features = false }
 send_wrapper = "0.6.0"
 socket2 = "0.6.5"
 h3 = "=0.0.9"
-h3-quinn = "=0.0.10"
+h3-quinn = "=0.0.12"
 http3-quic = "0.2.0"
 quic = { version = "=0.12.2", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
 quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
