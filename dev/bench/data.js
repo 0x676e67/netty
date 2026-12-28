@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798417987262,
+  "lastUpdate": 1798420429697,
   "repoUrl": "https://github.com/0x676e67/netty",
   "entries": {
     "end_to_end": [
@@ -23704,6 +23704,124 @@ window.BENCHMARK_DATA = {
           "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)"
         },
         "runId": "52195065359"
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "gngppz@gmail.com",
+            "name": "0x676e67",
+            "username": "0x676e67"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d11d80c2539dcf66f6f5e7eb16c44040d828aa9a",
+          "message": "test(http3): use AWS-LC and align h3-quinn with h3 0.0.9 (#269)",
+          "timestamp": "2026-12-28T09:10:42+08:00",
+          "tree_id": "bc2e5594c31fce7d5ccd5311b7be9a8c19e8b324",
+          "url": "https://github.com/0x676e67/netty/commit/d11d80c2539dcf66f6f5e7eb16c44040d828aa9a"
+        },
+        "date": 1798420429697,
+        "tool": "criterion",
+        "benches": [
+          {
+            "name": "http1_consecutive_x1_both_100kb",
+            "value": 35411.488979591835,
+            "range": "± 546.95",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_both_10mb",
+            "value": 3712665.5,
+            "range": "± 33116.13",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_empty",
+            "value": 9896.172666819537,
+            "range": "± 77.30",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_req_10b",
+            "value": 10727.93,
+            "range": "± 51.62",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_empty",
+            "value": 15103.908564408564,
+            "range": "± 378.56",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_100kb",
+            "value": 45012.933436532505,
+            "range": "± 302.18",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_10b",
+            "value": 16250.383852242743,
+            "range": "± 78.82",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_empty",
+            "value": 58593.13853765805,
+            "range": "± 261.71",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks",
+            "value": 4251941.854166667,
+            "range": "± 51026.56",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_adaptive_window",
+            "value": 4312264,
+            "range": "± 31919.02",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_max_window",
+            "value": 4218661.363636363,
+            "range": "± 29590.39",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10mb",
+            "value": 32625254.333333332,
+            "range": "± 218722.23",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_10mb",
+            "value": 31656352,
+            "range": "± 155490.73",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_1mb",
+            "value": 3230611.289473684,
+            "range": "± 25700.18",
+            "unit": "ns/iter"
+          }
+        ],
+        "http2TcpNoDelay": true,
+        "runner": {
+          "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+          "cores": 4,
+          "image": "ubuntu26",
+          "imageVersion": "20261214.36.1",
+          "kernel": "7.0.0-1024-azure",
+          "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)"
+        },
+        "runId": "52200288136"
       }
     ]
   }
