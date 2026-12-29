@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798420668928,
+  "lastUpdate": 1798545747796,
   "repoUrl": "https://github.com/0x676e67/netty",
   "entries": {
     "end_to_end": [
@@ -23940,6 +23940,124 @@ window.BENCHMARK_DATA = {
           "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)"
         },
         "runId": "52200360991"
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "gngppz@gmail.com",
+            "name": "0x676e67",
+            "username": "0x676e67"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b8fcb7b3fc2cfef99842e9955f69b62b2085beb3",
+          "message": "test(benches): enable TCP_NODELAY for HTTP/2 benchmarks (#270)\n\nEnable TCP_NODELAY on both the client and server to reduce the impact\nof Nagle's algorithm on benchmark results.\n\nRefs: #3572\n\nLocal adaptation\n\nnetty #267 (7befe9e) already enables TCP_NODELAY on the netty client\nand the Hyper server for HTTP/2 benchmarks. Keep the existing Criterion\nbenchmarks and record the upstream change without modifying any files.\n\nbackport: https://github.com/hyperium/hyper/commit/0f74b6133bde007bc91d3b134b45d026ca7cadaf\n\nCo-authored-by: Sif <qingyuehanxi@gmail.com>",
+          "timestamp": "2026-12-29T19:59:18+08:00",
+          "tree_id": "bc2e5594c31fce7d5ccd5311b7be9a8c19e8b324",
+          "url": "https://github.com/0x676e67/netty/commit/b8fcb7b3fc2cfef99842e9955f69b62b2085beb3"
+        },
+        "date": 1798545747796,
+        "tool": "criterion",
+        "benches": [
+          {
+            "name": "http1_consecutive_x1_both_100kb",
+            "value": 70269.39772727272,
+            "range": "± 543.83",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_both_10mb",
+            "value": 4832562.083333333,
+            "range": "± 26567.16",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_empty",
+            "value": 20429.241887417218,
+            "range": "± 117.49",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_req_10b",
+            "value": 21940.936387900358,
+            "range": "± 181.70",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_empty",
+            "value": 33016.80996131528,
+            "range": "± 184.82",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_100kb",
+            "value": 100391.81612903226,
+            "range": "± 744.31",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_10b",
+            "value": 37096.73852295409,
+            "range": "± 373.58",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_empty",
+            "value": 78730.72714486638,
+            "range": "± 619.70",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks",
+            "value": 7486287.545454546,
+            "range": "± 71843.31",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_adaptive_window",
+            "value": 7364270.5,
+            "range": "± 53372.51",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_max_window",
+            "value": 7233193.75,
+            "range": "± 60479.42",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10mb",
+            "value": 45987668,
+            "range": "± 340158.72",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_10mb",
+            "value": 51720046,
+            "range": "± 140986.21",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_1mb",
+            "value": 5304090.4130434785,
+            "range": "± 20413.59",
+            "unit": "ns/iter"
+          }
+        ],
+        "http2TcpNoDelay": true,
+        "runner": {
+          "cpu": "AMD EPYC 7763 64-Core Processor",
+          "cores": 4,
+          "image": "ubuntu26",
+          "imageVersion": "20261214.36.1",
+          "kernel": "7.0.0-1024-azure",
+          "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)"
+        },
+        "runId": "52515803383"
       }
     ]
   }
