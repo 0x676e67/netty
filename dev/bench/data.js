@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798605838066,
+  "lastUpdate": 1798645059046,
   "repoUrl": "https://github.com/0x676e67/netty",
   "entries": {
     "end_to_end": [
@@ -24176,6 +24176,124 @@ window.BENCHMARK_DATA = {
           "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)"
         },
         "runId": "52680790637"
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "3bd3cc379e22f8d629f22fbb6b8473cbbecb6884",
+          "message": "chore(deps): bump rcgen from 0.14.10 to 0.14.12 (#260)",
+          "timestamp": "2026-12-30T23:35:06+08:00",
+          "tree_id": "52ee3d91b3d7357109c65e5e34d82069c47267fe",
+          "url": "https://github.com/0x676e67/netty/commit/3bd3cc379e22f8d629f22fbb6b8473cbbecb6884"
+        },
+        "date": 1798645059046,
+        "tool": "criterion",
+        "benches": [
+          {
+            "name": "http1_consecutive_x1_both_100kb",
+            "value": 41959.33789954338,
+            "range": "± 347.68",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_both_10mb",
+            "value": 3009043.638888889,
+            "range": "± 142948.74",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_empty",
+            "value": 15269.573529411764,
+            "range": "± 179.97",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http1_consecutive_x1_req_10b",
+            "value": 15749.06313131313,
+            "range": "± 249.18",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_empty",
+            "value": 17377.134353741498,
+            "range": "± 323.22",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_100kb",
+            "value": 52921.432266009855,
+            "range": "± 528.08",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_consecutive_x1_req_10b",
+            "value": 18604.78872104733,
+            "range": "± 219.44",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_empty",
+            "value": 44820.28065843621,
+            "range": "± 883.14",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks",
+            "value": 4852407.25,
+            "range": "± 108971.13",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_adaptive_window",
+            "value": 4671926.038461538,
+            "range": "± 164742.14",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10kb_100_chunks_max_window",
+            "value": 4541308.033333333,
+            "range": "± 149012.04",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_req_10mb",
+            "value": 28507300.333333332,
+            "range": "± 2592760.08",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_10mb",
+            "value": 34728904.333333336,
+            "range": "± 2356020.65",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "http2_parallel_x10_res_1mb",
+            "value": 3541843.3695652173,
+            "range": "± 279043.02",
+            "unit": "ns/iter"
+          }
+        ],
+        "http2TcpNoDelay": true,
+        "runner": {
+          "cpu": "AMD EPYC 9V45 96-Core Processor",
+          "cores": 4,
+          "image": "ubuntu26",
+          "imageVersion": "20261214.36.1",
+          "kernel": "7.0.0-1024-azure",
+          "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)"
+        },
+        "runId": "52782151302"
       }
     ]
   }
