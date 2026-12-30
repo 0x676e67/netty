@@ -149,6 +149,8 @@ where
     ///
     /// If there was an error before trying to serialize the request to the
     /// connection, the message will be returned as part of this error.
+    /// If a request body error resets the stream before a response arrives,
+    /// the future returns the body error without the request.
     ///
     /// # Cancel safety
     ///

@@ -219,41 +219,20 @@ where
                         // loop again
                     }
                 }
-                Some(Err(e)) => return Poll::Ready(Err(me.body_tx.on_user_err(e))),
+                Some(Err(e)) => return Poll::Ready(Err(Error::new_user_body(e))),
                 None => {
                     // no more frames means we're done here
                     // but at this point, we haven't sent an EOS DATA, or
                     // any trailers, so send an empty EOS DATA.
-                    return Poll::Ready(me.body_tx.send_eos_frame());
+                    trace!("send body eos");
+                    return Poll::Ready(
+                        me.body_tx
+                            .send_data(SendBuf::None, true)
+                            .map_err(Error::new_body_write),
+                    );
                 }
             }
         }
-    }
-}
-
-trait SendStreamExt {
-    fn on_user_err<E>(&mut self, err: E) -> Error
-    where
-        E: Into<BoxError>;
-
-    fn send_eos_frame(&mut self) -> Result<()>;
-}
-
-impl<B: Buf> SendStreamExt for SendStream<SendBuf<B>> {
-    fn on_user_err<E>(&mut self, err: E) -> Error
-    where
-        E: Into<BoxError>,
-    {
-        let err = Error::new_user_body(err);
-        debug!("send body user stream error: {}", err);
-        self.send_reset(err.h2_reason());
-        err
-    }
-
-    fn send_eos_frame(&mut self) -> Result<()> {
-        trace!("send body eos");
-        self.send_data(SendBuf::None, true)
-            .map_err(Error::new_body_write)
     }
 }
 
