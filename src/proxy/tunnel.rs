@@ -11,7 +11,7 @@ use std::{
 };
 
 use http::{
-    HeaderMap, HeaderValue, StatusCode, Uri,
+    HeaderMap, HeaderName, HeaderValue, StatusCode, Uri,
     header::{CONTENT_LENGTH, Entry, HOST, PROXY_AUTHORIZATION, TRANSFER_ENCODING},
 };
 use tokio::io::{AsyncRead, AsyncWrite};
@@ -39,7 +39,6 @@ pub struct TunnelConnector<C> {
 }
 
 /// Errors that can occur while opening a tunnel.
-#[derive(Debug)]
 #[non_exhaustive]
 pub enum TunnelError {
     /// The inner connector failed to connect to the proxy.
@@ -52,14 +51,14 @@ pub enum TunnelError {
     MissingHost,
     /// The destination port is zero or not a valid `u16`.
     InvalidPort,
-    /// The proxy answered `407 Proxy Authentication Required`.
-    ProxyAuthRequired,
+    /// The proxy answered `407 Proxy Authentication Required` with these headers.
+    ProxyAuthRequired(Box<HeaderMap>),
     /// The proxy response heads, interim 1xx included, exceeded the size or header count limit.
     ProxyHeadersTooLong,
     /// The proxy closed the connection before completing its response.
     TunnelUnexpectedEof,
-    /// The proxy refused the tunnel with this status.
-    TunnelUnsuccessful(StatusCode),
+    /// The proxy refused the tunnel with this status and headers.
+    TunnelUnsuccessful(StatusCode, Box<HeaderMap>),
 }
 
 // ===== impl TunnelConnector =====
@@ -261,17 +260,68 @@ where
                     reason = res.reason,
                     "proxy CONNECT rejected"
                 );
+                let headers = Box::new(header_map(res.headers)?);
                 return Err(if s == StatusCode::PROXY_AUTHENTICATION_REQUIRED {
-                    TunnelError::ProxyAuthRequired
+                    TunnelError::ProxyAuthRequired(headers)
                 } else {
-                    TunnelError::TunnelUnsuccessful(s)
+                    TunnelError::TunnelUnsuccessful(s, headers)
                 });
             }
         }
     }
 }
 
+fn header_map(fields: &[httparse::Header<'_>]) -> Result<HeaderMap, TunnelError> {
+    let mut headers = HeaderMap::with_capacity(fields.len());
+    for field in fields {
+        let name = HeaderName::from_bytes(field.name.as_bytes())
+            .map_err(|err| TunnelError::Parse(err.into()))?;
+        let value =
+            HeaderValue::from_bytes(field.value).map_err(|err| TunnelError::Parse(err.into()))?;
+        headers.append(name, value);
+    }
+    Ok(headers)
+}
+
 // ===== impl TunnelError =====
+
+impl TunnelError {
+    /// Returns the status code from a rejected proxy response.
+    pub fn status(&self) -> Option<StatusCode> {
+        match self {
+            TunnelError::ProxyAuthRequired(_) => Some(StatusCode::PROXY_AUTHENTICATION_REQUIRED),
+            TunnelError::TunnelUnsuccessful(status, _) => Some(*status),
+            _ => None,
+        }
+    }
+
+    /// Returns the headers from a rejected proxy response.
+    pub fn headers(&self) -> Option<&HeaderMap> {
+        match self {
+            TunnelError::ProxyAuthRequired(headers)
+            | TunnelError::TunnelUnsuccessful(_, headers) => Some(headers),
+            _ => None,
+        }
+    }
+}
+
+impl fmt::Debug for TunnelError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            TunnelError::ConnectFailed(err) => f.debug_tuple("ConnectFailed").field(err).finish(),
+            TunnelError::Io(err) => f.debug_tuple("Io").field(err).finish(),
+            TunnelError::Parse(err) => f.debug_tuple("Parse").field(err).finish(),
+            TunnelError::MissingHost => f.write_str("MissingHost"),
+            TunnelError::InvalidPort => f.write_str("InvalidPort"),
+            TunnelError::ProxyAuthRequired(_) => f.write_str("ProxyAuthRequired(..)"),
+            TunnelError::ProxyHeadersTooLong => f.write_str("ProxyHeadersTooLong"),
+            TunnelError::TunnelUnexpectedEof => f.write_str("TunnelUnexpectedEof"),
+            TunnelError::TunnelUnsuccessful(status, _) => {
+                write!(f, "TunnelUnsuccessful({status:?}, ..)")
+            }
+        }
+    }
+}
 
 impl fmt::Display for TunnelError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -282,10 +332,10 @@ impl fmt::Display for TunnelError {
             TunnelError::Parse(_) => f.write_str("invalid proxy response"),
             TunnelError::MissingHost => f.write_str("missing destination host"),
             TunnelError::InvalidPort => f.write_str("invalid destination port"),
-            TunnelError::ProxyAuthRequired => f.write_str("proxy authorization required"),
+            TunnelError::ProxyAuthRequired(_) => f.write_str("proxy authorization required"),
             TunnelError::ProxyHeadersTooLong => f.write_str("proxy response headers too long"),
             TunnelError::TunnelUnexpectedEof => f.write_str("unexpected end of file"),
-            TunnelError::TunnelUnsuccessful(status) => write!(f, "unsuccessful: {status}"),
+            TunnelError::TunnelUnsuccessful(status, _) => write!(f, "unsuccessful: {status}"),
         }
     }
 }
@@ -365,7 +415,7 @@ mod tests {
         );
         // `Ok` holds the bytes that must remain readable after the head.
         type Expected = Result<&'static [u8], fn(&TunnelError) -> bool>;
-        let cases: [(&[u8], Expected); 17] = [
+        let cases: [(&[u8], Expected); 14] = [
             (b"HTTP/1.1 204 No Content\r\n\r\n", Ok(b"")),
             (
                 b"HTTP/1.1 200 OK\r\n\r\nSSH-2.0-banner",
@@ -376,24 +426,6 @@ mod tests {
             (
                 b"HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 200 OK\r\n\r\nbanner",
                 Ok(b"banner"),
-            ),
-            // A 101 hands the connection to another protocol, so it is not skipped.
-            (
-                b"HTTP/1.1 101 Switching Protocols\r\n\r\nHTTP/1.1 200 OK\r\n\r\n",
-                Err(|e| {
-                    matches!(
-                        e,
-                        TunnelError::TunnelUnsuccessful(StatusCode::SWITCHING_PROTOCOLS)
-                    )
-                }),
-            ),
-            (
-                b"HTTP/1.1 407 Proxy Authentication Required\r\n\r\n",
-                Err(|e| matches!(e, TunnelError::ProxyAuthRequired)),
-            ),
-            (
-                b"HTTP/1.1 302 Found\r\n\r\n",
-                Err(|e| matches!(e, TunnelError::TunnelUnsuccessful(StatusCode::FOUND))),
             ),
             (
                 b"SSH-2.0-OpenSSH_9.6\r\n",
@@ -432,6 +464,105 @@ mod tests {
                 (Err(err), Ok(_)) => panic!("unexpected error: {err:?}"),
             }
         }
+    }
+
+    #[tokio::test]
+    async fn rejection_keeps_headers() {
+        type Fields = &'static [(&'static str, &'static [u8])];
+        let cases: [(&[u8], u16, Fields); 7] = [
+            (
+                b"HTTP/1.1 407 Proxy Authentication Required\r\n\
+                  Proxy-Authenticate: Basic realm=\"proxy\"\r\n\
+                  Proxy-Authenticate: Bearer\r\n\r\n",
+                407,
+                &[
+                    ("proxy-authenticate", b"Basic realm=\"proxy\""),
+                    ("proxy-authenticate", b"Bearer"),
+                ],
+            ),
+            (
+                b"HTTP/1.1 407 Proxy Authentication Required\r\n\r\n",
+                407,
+                &[],
+            ),
+            (b"HTTP/1.1 503 Service Unavailable\r\n\r\n", 503, &[]),
+            (
+                b"HTTP/1.1 402 Payment Required\r\n\
+                  X-Proxy-Error: quota\r\n\
+                  Retry-After: 60\r\n\
+                  x-proxy-error: \xe4\r\n\r\n",
+                402,
+                &[
+                    ("x-proxy-error", b"quota"),
+                    ("retry-after", b"60"),
+                    ("x-proxy-error", b"\xe4"),
+                ],
+            ),
+            (
+                b"HTTP/1.1 302 Found\r\nlocation: \t/login \t\r\nx-empty: \t\r\n\r\n",
+                302,
+                &[("location", b"/login"), ("x-empty", b"")],
+            ),
+            (
+                b"HTTP/1.1 100 Continue\r\nx-interim: 1\r\n\r\n\
+                  HTTP/1.1 503 Service Unavailable\r\nretry-after: 5\r\n\r\n",
+                503,
+                &[("retry-after", b"5")],
+            ),
+            // A 101 hands the connection to another protocol, so it is not skipped.
+            (
+                b"HTTP/1.1 101 Switching Protocols\r\nupgrade: websocket\r\n\r\n\
+                  HTTP/1.1 200 OK\r\n\r\n",
+                101,
+                &[("upgrade", b"websocket")],
+            ),
+        ];
+
+        for (response, status, fields) in cases {
+            let mut io = response;
+            let err = read_response(&mut io).await.expect_err("rejected tunnel");
+            let status = StatusCode::from_u16(status).unwrap();
+            let mut headers = HeaderMap::new();
+            for &(name, value) in fields {
+                headers.append(name, HeaderValue::from_bytes(value).unwrap());
+            }
+            assert_eq!(err.status(), Some(status), "{err:?}");
+            assert_eq!(err.headers(), Some(&headers), "{err:?}");
+            let display = match status {
+                StatusCode::PROXY_AUTHENTICATION_REQUIRED => "proxy authorization required".into(),
+                status => format!("unsuccessful: {status}"),
+            };
+            assert_eq!(err.to_string(), format!("tunnel error: {display}"));
+            let debug = match status {
+                StatusCode::PROXY_AUTHENTICATION_REQUIRED => "ProxyAuthRequired(..)".into(),
+                status => format!("TunnelUnsuccessful({status:?}, ..)"),
+            };
+            assert_eq!(format!("{err:?}"), debug);
+        }
+    }
+
+    #[test]
+    fn only_rejections_have_status_and_headers() {
+        let errs = [
+            TunnelError::ConnectFailed(io::Error::from(io::ErrorKind::ConnectionRefused).into()),
+            TunnelError::Io(io::ErrorKind::BrokenPipe.into()),
+            TunnelError::Parse(httparse::Error::Status.into()),
+            TunnelError::MissingHost,
+            TunnelError::InvalidPort,
+            TunnelError::ProxyHeadersTooLong,
+            TunnelError::TunnelUnexpectedEof,
+        ];
+        for err in errs {
+            assert_eq!(err.status(), None, "{err:?}");
+            assert_eq!(err.headers(), None, "{err:?}");
+        }
+    }
+
+    #[test]
+    fn error_size_of() {
+        let size = size_of::<TunnelError>();
+        let limit = 3 * size_of::<usize>();
+        assert!(size <= limit, "TunnelError is {size} bytes (limit {limit})");
     }
 
     #[tokio::test]
